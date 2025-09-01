@@ -112,9 +112,18 @@ def get_steering_vector_from_embeddings(
     - piece: if provided, use this specific piece with that composer
     - layer: if None, default to last encoder layer found in blob.
     """
+    layers = {}
     if use_text_embedding:
-        blob = blob.get("text_embeddings", {})
-    layers = blob.get("layers", {})
+        blob = blob.get("composer_prompt", {})
+        composer_keys = list(blob.keys())
+        # get layer keys
+        layers_keys = [k for k in blob[composer_keys[0]] if k.startswith("layer")]
+        for comp in blob:
+            for layer_idx in layers_keys:
+                layers[layer_idx] = layers.get(layer_idx, {})
+                layers[layer_idx][comp] = {f'%{comp}': blob[comp][layer_idx]}
+    else:
+        layers = blob.get("layers", {})
 
     # default to last layer (max index)
     if layer is None:
@@ -137,15 +146,16 @@ def get_steering_vector_from_embeddings(
     if not piece_map:
         raise ValueError(f"No pieces recorded for composer '{composer}' in '{layer}'.")
 
-    if use_mean:
-        vecs = [t.detach().cpu().float().view(-1) for t in piece_map.values()]
-        v = torch.stack(vecs, 0).mean(0)
-        return v.to(device)
+    # if use_mean:
+    vecs = [t.detach().cpu().float().view(-1) for t in piece_map.values()]
+    v = torch.stack(vecs, 0).mean(0)
+    # return v.to(device)
 
-    if piece:
-        return piece_map[piece].detach().cpu().float().view(-1)
+    # if piece:
+    #     return piece_map[piece].detach().cpu().float().view(-1)
 
-    v = piece_map[piece].detach().cpu().float().view(-1)
+    # v = piece_map[piece].detach().cpu().float().view(-1)
+    # v = composer_map
     return v.to(device)
 
 # ================================================
@@ -303,6 +313,7 @@ def run_cross_composer_steering(
     seconds: int = 30,
     consumers: Optional[List[str]] = None,
     seed: Optional[int] = None,
+    use_text_embedding: bool = False
 ) -> None:
     """
     For each prompt (converted to %lines), generate music while steering with vectors from
@@ -326,7 +337,9 @@ def run_cross_composer_steering(
                     piece=None,
                     use_mean=use_mean,
                     device=get_device(),
+                    use_text_embedding=use_text_embedding
                 )
+                print(f"Steering vector for {steer_composer}: {steer_vec}")
                 if steer_vec.dim() != 1:
                     steer_vec = steer_vec.reshape(-1)
                 if steer_vec.numel() != HIDDEN_SIZE:
@@ -640,16 +653,11 @@ if __name__ == '__main__':
     import argparse
     
     parser = argparse.ArgumentParser(description="Run NotaGen steering experiment")
-    parser.add_argument('--beethoven-file', 
-                       default="/home/xunyijiang/projects/music/Continues/composerito/data/Beethoven.abc",
-                       help='Path to Beethoven ABC file for steering vector extraction')
     parser.add_argument('--strengths', nargs='+', type=float,
                        default=[0.0, 0.2, 0.5],
                        help='Steering strengths to test')
     parser.add_argument('--pieces', type=int, default=1,
                        help='Number of pieces per strength')
-    parser.add_argument('--composer', default="beethoven",
-                       help='Composer name for file organization')
     parser.add_argument('--seconds', type=int, default=30,
                        help='Generation length in seconds')
     parser.add_argument('--consumers', nargs='+',
@@ -661,35 +669,21 @@ if __name__ == '__main__':
     parser.add_argument('--steering-composers', nargs='+', default=None, help="List of composers to use as steering vectors (default: all in embedding file)")
     parser.add_argument('--use-mean', action='store_true', help="Use mean vector for steering composer (default: True)")
     parser.add_argument('--output-root', default="/deepfreeze/xunyijiang/projects/composerito/results/steering_experiment", help="Root output directory for cross-composer experiment")
-    
+    parser.add_argument('--use-text-embedding', action='store_true', help="Use text embedding instead of activation embedding for steering vector")
+
     args = parser.parse_args()
     
-    # Check if Beethoven file exists
-    if not os.path.exists(args.beethoven_file):
-        print(f"Error: {args.beethoven_file} not found!")
-        print("Please provide a valid Beethoven ABC file for steering vector extraction.")
-        sys.exit(1)
-    
-    if args.cross_composer:
-        # Run cross-composer steering experiment
-        # If steering_composers not provided, use all composers in embedding file
-        embeddings = load_embeddings_blob(args.embedding_path)
-        steering_composers = args.steering_composers if args.steering_composers else list(embeddings['layers'][sorted(embeddings['layers'].keys())[-1]].keys()) # last layer
-        run_cross_composer_steering(
-            embedding_path=args.embedding_path,
-            prompts_path=args.prompts_path,
-            output_root=args.output_root,
-            steering_composers=steering_composers,
-            strengths=args.strengths,
-            use_mean=args.use_mean,
-            seconds=args.seconds,
-            consumers=["abc", "xml"],
-            seed=None
-        )
-    else:
-        # Run the original Beethoven steering experiment
-        run_steering_experiment(
-            beethoven_file=args.beethoven_file,
-            steering_strengths=args.strengths,
-            pieces_per_strength=args.pieces
-        )
+    embeddings = load_embeddings_blob(args.embedding_path)
+    steering_composers = args.steering_composers if args.steering_composers else list(embeddings['layers'][sorted(embeddings['layers'].keys())[-1]].keys()) # last layer
+    run_cross_composer_steering(
+        embedding_path=args.embedding_path,
+        prompts_path=args.prompts_path,
+        output_root=args.output_root,
+        steering_composers=steering_composers,
+        strengths=args.strengths,
+        use_mean=args.use_mean,
+        seconds=args.seconds,
+        consumers=["abc", "xml"],
+        seed=None,
+        use_text_embedding=args.use_text_embedding
+    )

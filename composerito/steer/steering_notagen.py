@@ -640,16 +640,11 @@ if __name__ == '__main__':
     import argparse
     
     parser = argparse.ArgumentParser(description="Run NotaGen steering experiment")
-    parser.add_argument('--beethoven-file', 
-                       default="/home/xunyijiang/projects/music/Continues/composerito/data/Beethoven.abc",
-                       help='Path to Beethoven ABC file for steering vector extraction')
     parser.add_argument('--strengths', nargs='+', type=float,
                        default=[0.0, 0.2, 0.5],
                        help='Steering strengths to test')
     parser.add_argument('--pieces', type=int, default=1,
                        help='Number of pieces per strength')
-    parser.add_argument('--composer', default="beethoven",
-                       help='Composer name for file organization')
     parser.add_argument('--seconds', type=int, default=30,
                        help='Generation length in seconds')
     parser.add_argument('--consumers', nargs='+',
