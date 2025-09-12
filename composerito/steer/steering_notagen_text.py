@@ -11,7 +11,7 @@ from datetime import datetime
 from typing import List, Dict, Any, Optional, Tuple
 
 # Use standardized paths
-from composerito.scripts.generation import GenerationOrchestrator, TextPrinter, AudioWriter, ABCWriter, XMLConverter, create_producer
+from composerito.steer.generation import GenerationOrchestrator, TextPrinter, AudioWriter, ABCWriter, XMLConverter, create_producer
 from composerito.steer.activation_collector import ActivationCollector
 from composerito.utils.metadata import MetadataLogger
 from composerito.models.notagen_config import *
@@ -91,8 +91,8 @@ def load_embeddings_blob(embedding_path: str) -> Dict[str, dict]:
     Load the whole embeddings result dict saved by extract_activations_asap.py.
     Expected keys: 'meta', 'composer_prompt', 'layers' -> 'layer{i}' -> composer -> piece -> tensor
     """
-    data = torch.load(embedding_path, map_location="cpu")
-    if not isinstance(data, dict) or "layers" not in data:
+    data = torch.load(embedding_path, map_location="cuda:0" if torch.cuda.is_available() else "cpu")
+    if not isinstance(data, dict):
         raise ValueError(f"Unexpected embedding file structure at {embedding_path}")
     return data
 
@@ -195,7 +195,7 @@ def parse_prompts_file(prompts_path: str) -> List[Tuple[str, str, str]]:
 
 def prompt_lines_from_triplet(era: str, composer: str, genre: str) -> List[str]:
     """Convert to NotaGen metadata prompt lines (each starts with %)."""
-    return [f"%{composer}", f"%{era}", f"%{genre}", "%end"]
+    return [f"%{era}\n", f"%{composer}\n", f"%{genre}\n", "%end\n"]
 
 def _make_dirs(output_root: str, run_ts: str, prompt_composer: str, steer_composer: str, coeff: float, genre: str) -> str:
     cdir = f"composer={prompt_composer}"
@@ -232,75 +232,100 @@ def _prompt_to_patches(lines: List[str]) -> torch.Tensor:
     
     return input_patches
 
-# Custom consumers for steering experiment that save to specific directory
+
 class CustomABCWriter:
-    """ABC Writer that saves to a specific directory instead of using paths.py logic."""
-    
+    """ABC Writer that saves both raw and cleaned ABC, cleaned goes to output_path."""
+
     def __init__(self, output_path: str):
-        self.output_path = output_path
+        self.output_path = output_path  # 注意：这是“基名”，不带扩展名（你现有代码就是这样用的）
         self.full_content = []
-        
+
     def on_start(self, metadata: Dict[str, Any]) -> None:
         os.makedirs(os.path.dirname(self.output_path), exist_ok=True)
         print(f"Custom ABC writer initialized: {self.output_path}")
         self.full_content = []
-        
+
     def on_chunk(self, chunk) -> None:
         if chunk.tokens_added:
             chars = ''.join(chr(token) for token in chunk.tokens_added if token < 128)
             self.full_content.append(chars)
-            
-    def on_end(self) -> None:
-        full_text = ''.join(self.full_content)
-        with open(self.output_path, 'w', encoding='utf-8') as f:
-            f.write(full_text)
-        print(f"ABC file saved: {self.output_path}")
 
+    def on_end(self) -> None:
+        # 1) 拼接原始流
+        raw_text = ''.join(self.full_content)
+
+        # 2) 保存 RAW
+        raw_path = self.output_path + "_raw.abc"
+        with open(raw_path, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(raw_text)
+        print(f"ABC raw file saved: {raw_path}")
+
+        # 3) 清洗并保存 CLEANED（与 CLI clean_abc 行为保持一致）
+        try:
+            from composerito.utils.clean_abc import normalize, ensure_min_header
+            cleaned = ensure_min_header(normalize(raw_text), title=self.output_path)
+        except Exception:
+            # 兜底：若 clean_abc 不可用，就退化为去控制字节+去空行
+            import re
+            x = raw_text.replace('\r\n', '\n').replace('\r', '\n')
+            x = re.sub(r'[\x00-\x08\x0b-\x1f\x7f]+', '\n', x)
+            x = re.sub(r'\n{2,}', '\n', x)
+            cleaned = '\n'.join(ln.rstrip() for ln in x.split('\n') if ln.strip())
+
+        clean_path = self.output_path + ".abc"
+        with open(clean_path, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(cleaned)
+        print(f"ABC cleaned file saved: {clean_path}")
 
 class CustomXMLConverter:
     """XML Converter that saves to a specific directory instead of using paths.py logic."""
     
     def __init__(self, output_path: str):
         self.output_path = output_path
-        self.full_content = []
-        
+        self.full_content = []  # 不再使用，但保持不改签名
+
     def on_start(self, metadata: Dict[str, Any]) -> None:
         os.makedirs(os.path.dirname(self.output_path), exist_ok=True)
         print(f"Custom XML converter initialized: {self.output_path}")
         self.full_content = []
-        
+
     def on_chunk(self, chunk) -> None:
-        if chunk.tokens_added:
-            chars = ''.join(chr(token) for token in chunk.tokens_added if token < 128)
-            self.full_content.append(chars)
-            
+        # 不需要流式拼接，留空即可（保持接口）
+        pass
+
     def on_end(self) -> None:
-        full_text = ''.join(self.full_content)
-        
+        # 只在这里一次性做转换：读取已落盘的 CLEANED ABC，调用 CLI 生成 XML
         try:
-            # Import abc2xml utilities
-            from composerito.utils.abc2xml import getXmlDocs, fixDoctype
-            
-            # Convert ABC to XML using abc2xml utilities
-            xml_docs = getXmlDocs(full_text, skip=0, num=1, rOpt=False, bOpt=False, fOpt=False)
-            
-            if xml_docs:
-                xml_doc = xml_docs[0]
-                xml_str = fixDoctype(xml_doc)
-                
-                # Save XML file
-                with open(self.output_path, 'w', encoding='utf-8') as f:
-                    f.write(xml_str)
-                
+            import subprocess, sys, shutil
+
+            out_dir = os.path.dirname(self.output_path)
+            base = self.output_path[:-4] if self.output_path.endswith(".xml") else self.output_path
+            # 你的 ABCWriter 刚刚生成的清洗文件：<base>.abc
+            abc_path = base + ".abc"
+            if not os.path.exists(abc_path):
+                raise FileNotFoundError(f"Cleaned ABC not found: {abc_path}")
+
+            cmd = [sys.executable, "-m", "composerito.utils.abc2xml", "-o", out_dir, abc_path]
+            print(f"[XMLConverter] Running: {' '.join(cmd)}")
+            subprocess.run(cmd, check=True)
+
+            produced_xml = os.path.join(out_dir, os.path.splitext(os.path.basename(abc_path))[0] + ".xml")
+            if produced_xml != self.output_path and os.path.exists(produced_xml):
+                try:
+                    os.replace(produced_xml, self.output_path)
+                except Exception:
+                    shutil.copyfile(produced_xml, self.output_path)
+                    os.remove(produced_xml)
+
+            if os.path.exists(self.output_path):
                 print(f"XML file saved: {self.output_path}")
             else:
-                print(f"Warning: Could not convert ABC to XML for {self.output_path}")
-                
+                print(f"[WARN] XML not found at expected path: {self.output_path}")
+
         except Exception as e:
-            print(f"Error converting ABC to XML: {e}")
+            print(f"Error converting ABC to XML via CLI: {e}")
             import traceback
             traceback.print_exc()
-
 
 def run_cross_composer_steering(
     embedding_path: str,
@@ -313,7 +338,8 @@ def run_cross_composer_steering(
     seconds: int = 30,
     consumers: Optional[List[str]] = None,
     seed: Optional[int] = None,
-    use_text_embedding: bool = False
+    use_text_embedding: bool = False,
+    abc_protected: bool = True
 ) -> None:
     """
     For each prompt (converted to %lines), generate music while steering with vectors from
@@ -359,10 +385,11 @@ def run_cross_composer_steering(
                     steering_vector=steer_vec,
                     consumers=["abc", "xml"] if consumers is None else consumers,
                     seed=seed,
+                    abc_protected=abc_protected,
                 )
 
                 # Create custom consumers that save directly in out_dir
-                abc_file = os.path.join(out_dir, f"generated_{prompt_composer}_{genre}.abc")
+                abc_file = os.path.join(out_dir, f"generated_{prompt_composer}_{genre}")
                 xml_file = os.path.join(out_dir, f"generated_{prompt_composer}_{genre}.xml")
                 
                 consumer_objs = [
@@ -456,7 +483,9 @@ def create_generation_config(
     steering_strength: float = 0.0,
     steering_vector: Optional[torch.Tensor] = None,
     seed: Optional[int] = None,
-    consumers: List[str] = None
+    consumers: List[str] = None,
+    abc_protected: bool = True,
+    max_new_patches: Optional[int] = 128
 ) -> Dict[str, Any]:
     """Create generation configuration dictionary."""
     if consumers is None:
@@ -473,8 +502,9 @@ def create_generation_config(
         "seed": seed,
         "consumers": consumers,
         "patch_size": PATCH_SIZE,
-        "max_length": PATCH_LENGTH * PATCH_SIZE,
-        "max_time": 20 * 60  # 20 minutes max
+        "max_length": max_new_patches * PATCH_SIZE,
+        "max_time": 20 * 60,  # 20 minutes max
+        "abc_protected": abc_protected
     }
 
 
@@ -670,6 +700,8 @@ if __name__ == '__main__':
     parser.add_argument('--use-mean', action='store_true', help="Use mean vector for steering composer (default: True)")
     parser.add_argument('--output-root', default="/deepfreeze/xunyijiang/projects/composerito/results/steering_experiment", help="Root output directory for cross-composer experiment")
     parser.add_argument('--use-text-embedding', action='store_true', help="Use text embedding instead of activation embedding for steering vector")
+    parser.add_argument('--abc-protected', action='store_true', help="Enable ABC protection during generation")
+    parser.add_argument('--layer', type=int, default=None, help="Encoder layer index to use for steering vector (default: last layer)")
 
     args = parser.parse_args()
     
@@ -685,5 +717,7 @@ if __name__ == '__main__':
         seconds=args.seconds,
         consumers=["abc", "xml"],
         seed=None,
-        use_text_embedding=args.use_text_embedding
+        use_text_embedding=args.use_text_embedding,
+        abc_protected=args.abc_protected,
+        layer=args.layer   
     )

@@ -5,12 +5,13 @@ set -e
 
 
 WORKSPACE_DIR="/home/xunyijiang/projects/music/Continues"
-EMBEDDING_PATH="/deepfreeze/xunyijiang/projects/composerito/embedding_composer/asap-dataset/asap_embeddings.pth"
-OUTPUT_ROOT="/deepfreeze/xunyijiang/projects/composerito"
+EMBEDDING_PATH="/deepfreeze/xunyijiang/projects/composerito/embedding_composer/text_embeddings/text_notagen_12_composer.pth"
+OUTPUT_ROOT="/deepfreeze/xunyijiang/projects/composerito/results/all_runs"
 # STEERING_COMPOSERS='Bach Mozart Haydn Beethoven Brahms Chopin Schumann Liszt Prokofiev Rachmaninoff'
 STEERING_COMPOSERS='Bach Beethoven Chopin Debussy Haydn Liszt Mozart Rachmaninoff Ravel Schubert Schumann Scriabin'
 GPU_ID=3
 STRENGTHS="-0.5 -0.2 0.0 0.2 0.5"
+LAYER=4
 
 
 mkdir -p "$WORKSPACE_DIR/logs"
@@ -52,15 +53,14 @@ run_part() {
     echo "[Part $part_num] process $prompts_file"
     echo "[Part $part_num] log file: $log_file"
 
-    CUDA_VISIBLE_DEVICES=$GPU_ID python -m composerito.steer.steering_notagen \
-        --cross-composer \
-        --embedding-path "$EMBEDDING_PATH" \
-        --prompts-path "$prompts_file" \
-        --output-root "$OUTPUT_ROOT" \
-        --steering-composers $STEERING_COMPOSERS \
-        --strengths $STRENGTHS \
-        --use-mean \
-        > "$log_file" 2>&1
+    CUDA_VISIBLE_DEVICES=$GPU_ID python -m composerito.steer.steering_notagen_text \
+    --strengths $STRENGTH \
+    --prompts-path "$PROMPTS_PATH" \
+    --steering-composer "$STEERING_COMPOSER" \
+    --use-mean \
+    --embedding-path "$EMBEDDING_PATH" \
+    --abc-protected \
+    --layer $LAYER
 
     echo "[Part $part_num] finished"
 }

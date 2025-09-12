@@ -6,7 +6,7 @@ import torch.nn as nn
 import numpy as np
 from typing import Dict, List, Any, Optional, Tuple
 from contextlib import contextmanager
-from composerito.scripts.generation import Consumer, GenerationChunk
+from composerito.steer.generation import Consumer, GenerationChunk
 from composerito.utils.paths import ensure_composer_dir, layer_file
 import json
 import os

@@ -13,7 +13,7 @@ from datetime import datetime
 from typing import List, Dict, Any, Optional, Tuple
 
 # ===== your project imports (unchanged) =====
-from composerito.scripts.generation import (
+from composerito.steer.generation import (
     GenerationOrchestrator, TextPrinter, AudioWriter, ABCWriter, XMLConverter, create_producer
 )
 from composerito.utils.metadata import MetadataLogger
@@ -88,7 +88,7 @@ def parse_prompts_file(prompts_path: str) -> List[Tuple[str, str, str]]:
     return out
 
 def prompt_lines_from_triplet(era: str, composer: str, genre: str) -> List[str]:
-    return [f"%{composer}", f"%{era}", f"%{genre}", "%end"]
+    return [f"%{composer}\n", f"%{era}\n", f"%{genre}\n", "%end\n"]
 
 def _prompt_to_patches(lines: List[str]) -> torch.Tensor:
     """Make a (1, T) tensor input like inference.py."""
@@ -116,7 +116,7 @@ def _make_dirs(output_root: str, run_ts: str, prompt_composer: str, steer_name: 
 # ========= embeddings loading & vector building =========
 def load_embeddings_blob(embedding_path: str) -> Dict[str, Any]:
     data = torch.load(embedding_path, map_location="cpu")
-    if not isinstance(data, dict) or "layers" not in data:
+    if not isinstance(data, dict):
         raise ValueError(f"Bad embedding file: {embedding_path}")
     return data
 
@@ -155,6 +155,67 @@ def get_composer_vector(blob: Dict[str, Any], composer: str, layer_key: str, dev
     piece_map = comp_map[key]
     v = _mean_piece_vector(piece_map)
     return v.to(device)
+def get_steering_vector_from_embeddings(
+    blob: Dict[str, dict],
+    composer: str,
+    layer: Optional[int] = None,
+    piece: Optional[str] = None,
+    use_mean: bool = False,
+    device: torch.device = torch.device("cpu"),
+    use_text_embedding: bool = False
+) -> torch.Tensor:
+    """
+    Retrieve a steering vector for `composer`.
+    Options:
+    - use_mean: if True, average over all pieces for that composer at layer
+    - piece: if provided, use this specific piece with that composer
+    - layer: if None, default to last encoder layer found in blob.
+    """
+    layers = {}
+    if use_text_embedding:
+        blob = blob.get("composer_prompt", {})
+        composer_keys = list(blob.keys())
+        # get layer keys
+        layers_keys = [k for k in blob[composer_keys[0]] if k.startswith("layer")]
+        for comp in blob:
+            for layer_idx in layers_keys:
+                layers[layer_idx] = layers.get(layer_idx, {})
+                layers[layer_idx][comp] = {f'%{comp}': blob[comp][layer_idx]}
+    else:
+        layers = blob.get("layers", {})
+
+    # default to last layer (max index)
+    if layer is None:
+        layer_ids = sorted(
+            [int(k.replace("layer", "")) for k in layers.keys() if k.startswith("layer")]
+        )
+        if not layer_ids:
+            raise ValueError("No layer keys of form 'layer{i}' in embeddings.")
+        layer = layer_ids[-1]
+        layer = f"layer{layer}"
+    else:
+        layer = f"layer{layer}"
+
+    # get composer
+    composer_map = layers.get(layer, {}).get(composer, {})
+    if not composer_map:
+        raise ValueError(f"No composer data found for '{composer}' in layer '{layer}'.")
+
+    piece_map: Dict[str, torch.Tensor] = composer_map
+    if not piece_map:
+        raise ValueError(f"No pieces recorded for composer '{composer}' in '{layer}'.")
+
+    # if use_mean:
+    vecs = [t.detach().cpu().float().view(-1) for t in piece_map.values()]
+    v = torch.stack(vecs, 0).mean(0)
+    # return v.to(device)
+
+    # if piece:
+    #     return piece_map[piece].detach().cpu().float().view(-1)
+
+    # v = piece_map[piece].detach().cpu().float().view(-1)
+    # v = composer_map
+    return v.to(device)
 
 def parse_combo_spec(spec: str) -> List[Tuple[str, float]]:
     """
@@ -177,7 +238,7 @@ def parse_combo_spec(spec: str) -> List[Tuple[str, float]]:
     w = w / w.sum()
     return list(zip(names, w.tolist()))
 
-def build_combo_vector(blob: Dict[str, Any], layer_key: str, combo_spec: str, device: torch.device) -> Tuple[torch.Tensor, str]:
+def build_combo_vector(blob: Dict[str, Any], layer_key: str, combo_spec: str, device: torch.device, use_text_embedding: bool) -> Tuple[torch.Tensor, str]:
     """
     Returns (vector, normalized_combo_name).
     Vector = sum_i w_i * v_i, then L2-normalize.
@@ -186,7 +247,7 @@ def build_combo_vector(blob: Dict[str, Any], layer_key: str, combo_spec: str, de
     vec = None
     used_names = []
     for name, w in pairs:
-        v_i = get_composer_vector(blob, name, layer_key, device)
+        v_i = get_steering_vector_from_embeddings(blob, name, layer_key, device, use_text_embedding=use_text_embedding)
         if vec is None:
             vec = w * v_i
         else:
@@ -206,6 +267,7 @@ def create_generation_config(
     seed: Optional[int],
     consumers: List[str],
     genre: Optional[str] = None,
+    abc_protected: bool = True,
 ) -> Dict[str, Any]:
     return {
         "composer": composer,
@@ -221,44 +283,102 @@ def create_generation_config(
         "max_length": PATCH_LENGTH * PATCH_SIZE,
         "max_time": 20 * 60,
         "genre": genre,
+        "abc_protected": abc_protected
     }
 
-# ========= custom writers that save into our out_dir =========
 class CustomABCWriter:
+    """ABC Writer that saves both raw and cleaned ABC, cleaned goes to output_path."""
+
     def __init__(self, output_path: str):
-        self.output_path = output_path
-        self.buf = []
+        self.output_path = output_path  # 注意：这是“基名”，不带扩展名（你现有代码就是这样用的）
+        self.full_content = []
+
     def on_start(self, metadata: Dict[str, Any]) -> None:
         os.makedirs(os.path.dirname(self.output_path), exist_ok=True)
-        self.buf = []
+        print(f"Custom ABC writer initialized: {self.output_path}")
+        self.full_content = []
+
     def on_chunk(self, chunk) -> None:
         if chunk.tokens_added:
-            self.buf += [chr(t) for t in chunk.tokens_added if t < 128]
+            chars = ''.join(chr(token) for token in chunk.tokens_added if token < 128)
+            self.full_content.append(chars)
+
     def on_end(self) -> None:
-        with open(self.output_path, "w", encoding="utf-8") as f:
-            f.write("".join(self.buf))
+        # 1) 拼接原始流
+        raw_text = ''.join(self.full_content)
+
+        # 2) 保存 RAW
+        raw_path = self.output_path + "_raw.abc"
+        with open(raw_path, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(raw_text)
+        print(f"ABC raw file saved: {raw_path}")
+
+        # 3) 清洗并保存 CLEANED（与 CLI clean_abc 行为保持一致）
+        try:
+            from composerito.utils.clean_abc import normalize, ensure_min_header
+            cleaned = ensure_min_header(normalize(raw_text), title=self.output_path)
+        except Exception:
+            # 兜底：若 clean_abc 不可用，就退化为去控制字节+去空行
+            import re
+            x = raw_text.replace('\r\n', '\n').replace('\r', '\n')
+            x = re.sub(r'[\x00-\x08\x0b-\x1f\x7f]+', '\n', x)
+            x = re.sub(r'\n{2,}', '\n', x)
+            cleaned = '\n'.join(ln.rstrip() for ln in x.split('\n') if ln.strip())
+
+        clean_path = self.output_path + ".abc"
+        with open(clean_path, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(cleaned)
+        print(f"ABC cleaned file saved: {clean_path}")
 
 class CustomXMLConverter:
+    """XML Converter that saves to a specific directory instead of using paths.py logic."""
+    
     def __init__(self, output_path: str):
         self.output_path = output_path
-        self.buf = []
+        self.full_content = []  # 不再使用，但保持不改签名
+
     def on_start(self, metadata: Dict[str, Any]) -> None:
         os.makedirs(os.path.dirname(self.output_path), exist_ok=True)
-        self.buf = []
+        print(f"Custom XML converter initialized: {self.output_path}")
+        self.full_content = []
+
     def on_chunk(self, chunk) -> None:
-        if chunk.tokens_added:
-            self.buf += [chr(t) for t in chunk.tokens_added if t < 128]
+        # 不需要流式拼接，留空即可（保持接口）
+        pass
+
     def on_end(self) -> None:
+        # 只在这里一次性做转换：读取已落盘的 CLEANED ABC，调用 CLI 生成 XML
         try:
-            from composerito.utils.abc2xml import getXmlDocs, fixDoctype
-            abc = "".join(self.buf)
-            docs = getXmlDocs(abc, skip=0, num=1, rOpt=False, bOpt=False, fOpt=False)
-            if docs:
-                xml = fixDoctype(docs[0])
-                with open(self.output_path, "w", encoding="utf-8") as f:
-                    f.write(xml)
+            import subprocess, sys, shutil
+
+            out_dir = os.path.dirname(self.output_path)
+            base = self.output_path[:-4] if self.output_path.endswith(".xml") else self.output_path
+            # 你的 ABCWriter 刚刚生成的清洗文件：<base>.abc
+            abc_path = base + ".abc"
+            if not os.path.exists(abc_path):
+                raise FileNotFoundError(f"Cleaned ABC not found: {abc_path}")
+
+            cmd = [sys.executable, "-m", "composerito.utils.abc2xml", "-o", out_dir, abc_path]
+            print(f"[XMLConverter] Running: {' '.join(cmd)}")
+            subprocess.run(cmd, check=True)
+
+            produced_xml = os.path.join(out_dir, os.path.splitext(os.path.basename(abc_path))[0] + ".xml")
+            if produced_xml != self.output_path and os.path.exists(produced_xml):
+                try:
+                    os.replace(produced_xml, self.output_path)
+                except Exception:
+                    shutil.copyfile(produced_xml, self.output_path)
+                    os.remove(produced_xml)
+
+            if os.path.exists(self.output_path):
+                print(f"XML file saved: {self.output_path}")
+            else:
+                print(f"[WARN] XML not found at expected path: {self.output_path}")
+
         except Exception as e:
-            print(f"[warn] XML convert failed: {e}")
+            print(f"Error converting ABC to XML via CLI: {e}")
+            import traceback
+            traceback.print_exc()
 
 # ========= the only entrypoint you asked for =========
 def run_cross_composer_steering(
@@ -271,6 +391,8 @@ def run_cross_composer_steering(
     seconds: int = 30,
     consumers: Optional[List[str]] = None,
     seed: Optional[int] = None,
+    abc_protected: bool = True,
+    use_text_embedding: bool = False,
 ) -> None:
     """
     For each prompt (era, composer, genre) in prompts.txt, and each combo in steering_combos:
@@ -281,7 +403,6 @@ def run_cross_composer_steering(
     run_ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     device = get_device()
     blob = load_embeddings_blob(embedding_path)
-    layer_key = _resolve_layer_key(blob["layers"], layer)
     prompt_triplets = parse_prompts_file(prompts_path)
 
     for era, prompt_composer, genre in prompt_triplets:
@@ -289,7 +410,7 @@ def run_cross_composer_steering(
 
         for combo in steering_combos:
             try:
-                steer_vec, combo_name = build_combo_vector(blob, layer_key, combo, device)
+                steer_vec, combo_name = build_combo_vector(blob, None, combo, device, use_text_embedding)
                 if steer_vec.dim() != 1 or steer_vec.numel() != HIDDEN_SIZE:
                     raise ValueError(f"Bad steering vector shape {tuple(steer_vec.shape)}; expected ({HIDDEN_SIZE},)")
             except Exception as e:
@@ -298,7 +419,7 @@ def run_cross_composer_steering(
 
             for coeff in strengths:
                 out_dir = _make_dirs(output_root, run_ts, prompt_composer, combo_name, coeff, genre)
-                abc_file = os.path.join(out_dir, f"generated_{prompt_composer}_{genre}.abc")
+                abc_file = os.path.join(out_dir, f"generated_{prompt_composer}_{genre}")
                 xml_file = os.path.join(out_dir, f"generated_{prompt_composer}_{genre}.xml")
 
                 gen_cfg = create_generation_config(
@@ -309,6 +430,7 @@ def run_cross_composer_steering(
                     seed=seed,
                     consumers=["abc", "xml"] if consumers is None else consumers,
                     genre=genre,
+                    abc_protected=abc_protected
                 )
 
                 consumer_objs = [CustomABCWriter(abc_file), CustomXMLConverter(xml_file)]
@@ -334,7 +456,7 @@ def run_cross_composer_steering(
                 meta = {
                     "run_ts": run_ts,
                     "prompt": {"era": era, "composer": prompt_composer, "genre": genre},
-                    "steering": {"combo": combo_name, "layer": layer_key, "coeff": float(coeff)},
+                    "steering": {"combo": combo, "layer": layer, "coeff": float(coeff)},
                     "embedding_file": embedding_path,
                 }
                 with open(os.path.join(out_dir, "gen_meta.json"), "w", encoding="utf-8") as jf:
@@ -343,15 +465,17 @@ def run_cross_composer_steering(
 # ========= CLI =========
 def main():
     ap = argparse.ArgumentParser("Cross-composer steering with vector combinations (Bach+Beethoven).")
-    ap.add_argument("--embedding_path", required=True, help="Path to ASAP embeddings (.pth from extract_activations_asap.py)")
-    ap.add_argument("--prompts_path",   required=True, help="Path to prompts.txt")
-    ap.add_argument("--output_root",    required=True, help="Root output folder")
-    ap.add_argument("--steering_combos", nargs="+", required=True,
+    ap.add_argument("--embedding-path", required=True, help="Path to ASAP embeddings (.pth from extract_activations_asap.py)")
+    ap.add_argument("--prompts-path",   required=True, help="Path to prompts.txt")
+    ap.add_argument("--output-root",    required=True, help="Root output folder")
+    ap.add_argument("--steering-combos", nargs="+", required=True,
                     help="Composer combos like 'Bach+Beethoven' or weighted 'Bach:0.7+Beethoven:0.3'")
     ap.add_argument("--strengths", nargs="+", type=float, required=True, help="List of coefficients")
     ap.add_argument("--layer", type=int, default=None, help="Layer index in embeddings (default: last)")
     ap.add_argument("--seconds", type=int, default=30)
     ap.add_argument("--seed", type=int, default=None)
+    ap.add_argument("--use-text-embedding", action="store_true", help="Use text-based embeddings if available")
+    ap.add_argument("--abc-protected", action="store_true", help="Protect ABC syntax during generation")
     args = ap.parse_args()
 
     run_cross_composer_steering(
@@ -364,6 +488,8 @@ def main():
         seconds=args.seconds,
         consumers=["abc","xml"],
         seed=args.seed,
+        abc_protected=args.abc_protected,
+        use_text_embedding=args.use_text_embedding
     )
 
 if __name__ == "__main__":

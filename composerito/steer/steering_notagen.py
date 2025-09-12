@@ -11,7 +11,7 @@ from datetime import datetime
 from typing import List, Dict, Any, Optional, Tuple
 
 # Use standardized paths
-from composerito.scripts.generation import GenerationOrchestrator, TextPrinter, AudioWriter, ABCWriter, XMLConverter, create_producer
+from composerito.steer.generation import GenerationOrchestrator, TextPrinter, AudioWriter, ABCWriter, XMLConverter, create_producer
 from composerito.steer.activation_collector import ActivationCollector
 from composerito.utils.metadata import MetadataLogger
 from composerito.models.notagen_config import *
@@ -92,7 +92,7 @@ def load_embeddings_blob(embedding_path: str) -> Dict[str, dict]:
     Expected keys: 'meta', 'composer_prompt', 'layers' -> 'layer{i}' -> composer -> piece -> tensor
     """
     data = torch.load(embedding_path, map_location="cpu")
-    if not isinstance(data, dict) or "layers" not in data:
+    if not isinstance(data, dict):
         raise ValueError(f"Unexpected embedding file structure at {embedding_path}")
     return data
 
@@ -659,11 +659,6 @@ if __name__ == '__main__':
     
     args = parser.parse_args()
     
-    # Check if Beethoven file exists
-    if not os.path.exists(args.beethoven_file):
-        print(f"Error: {args.beethoven_file} not found!")
-        print("Please provide a valid Beethoven ABC file for steering vector extraction.")
-        sys.exit(1)
     
     if args.cross_composer:
         # Run cross-composer steering experiment

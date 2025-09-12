@@ -71,8 +71,8 @@ def test_generation_architecture():
     """Test generation architecture without actual model.""" 
     print("Testing generation architecture...")
     
-    import composerito.scripts.generation as generation
-    from composerito.scripts.generation import GenerationChunk, TextPrinter, GenerationOrchestrator
+    import composerito.steer.generation as generation
+    from composerito.steer.generation import GenerationChunk, TextPrinter, GenerationOrchestrator
     
     # Test chunk creation
     chunk = GenerationChunk(

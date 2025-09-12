@@ -13,7 +13,7 @@ Usage:
 """
 
 from .utils import paths
-from .scripts import generation
+from .steer import generation
 from .steer import activation_collector
 from .utils import metadata
 from .scripts import analysis

@@ -1207,18 +1207,18 @@ def main():
     print("Loading embeddings:", args.result_path)
     result = torch.load(args.result_path, map_location="cpu")
 
-    # Dataset composition analysis
-    if args.analyze_dataset:
-        analyze_dataset_composition(result)
+    # # Dataset composition analysis
+    # if args.analyze_dataset:
+    #     analyze_dataset_composition(result)
         
     # Multi-layer comparison plots 
     print("Creating multi-layer comparison plots …")
     visualize_multi_layer_comparison(result, args.output_dir, show_prompts=not args.composer_prompts, dpi=args.dpi, min_samples=args.min_samples)
 
-    # # Comprehensive layer evaluation 
-    # if not args.skip_comprehensive:
-    #     print("Running comprehensive layer evaluation …")
-    #     comprehensive_layer_evaluation(result, args.output_dir, min_samples=args.min_samples)
+    # Comprehensive layer evaluation 
+    if not args.skip_comprehensive:
+        print("Running comprehensive layer evaluation …")
+        comprehensive_layer_evaluation(result, args.output_dir, min_samples=args.min_samples)
             
     # # 1) PCA (20 images, one per layer)
     # if not args.skip_pca:
