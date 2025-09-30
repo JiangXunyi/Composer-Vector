@@ -1,0 +1,36 @@
+Baroque_Bach, Johann Sebastian_Chamber
+Baroque_Bach, Johann Sebastian_Keyboard
+Baroque_Bach, Johann Sebastian_Orchestral
+Classical_Beethoven, Ludwig van_Chamber
+Classical_Beethoven, Ludwig van_Keyboard
+Classical_Beethoven, Ludwig van_Orchestral
+Romantic_Chopin, Frederic_Chamber
+Romantic_Chopin, Frederic_Keyboard
+Romantic_Chopin, Frederic_Orchestral
+Romantic_Debussy, Claude_Chamber
+Romantic_Debussy, Claude_Keyboard
+Romantic_Debussy, Claude_Orchestral
+Classical_Haydn, Joseph_Chamber
+Classical_Haydn, Joseph_Keyboard
+Classical_Haydn, Joseph_Orchestral
+Romantic_Liszt, Franz_Chamber
+Romantic_Liszt, Franz_Keyboard
+Romantic_Liszt, Franz_Orchestral
+Classical_Mozart, Wolfgang Amadeus_Chamber
+Classical_Mozart, Wolfgang Amadeus_Keyboard
+Classical_Mozart, Wolfgang Amadeus_Orchestral
+Romantic_Rachmaninoff, Sergei_Chamber
+Romantic_Rachmaninoff, Sergei_Keyboard
+Romantic_Rachmaninoff, Sergei_Orchestral
+Romantic_Ravel, Maurice_Chamber
+Romantic_Ravel, Maurice_Keyboard
+Romantic_Ravel, Maurice_Orchestral
+Romantic_Schubert, Franz_Chamber
+Romantic_Schubert, Franz_Keyboard
+Romantic_Schubert, Franz_Orchestral
+Romantic_Schumann, Robert_Chamber
+Romantic_Schumann, Robert_Keyboard
+Romantic_Schumann, Robert_Orchestral
+Romantic_Scriabin, Aleksandr_Chamber
+Romantic_Scriabin, Aleksandr_Keyboard
+Romantic_Scriabin, Aleksandr_Orchestral

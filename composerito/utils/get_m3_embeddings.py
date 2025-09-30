@@ -163,14 +163,45 @@ def find_abc_files(run_dir: str):
     abc_files = list(set(abc_files))
     print(f"Found {len(abc_files)} ABC files")
     
-    # Debug: print first few files
-    if abc_files:
-        print("Example paths:")
-        for i, f in enumerate(abc_files[:3]):
-            print(f"  {f}")
-    
-    file_info = []
+    # Group files by directory and prioritize processed files
+    file_groups = {}
     for abc_file in abc_files:
+        abc_dir = os.path.dirname(abc_file)
+        filename = os.path.basename(abc_file)
+        
+        if abc_dir not in file_groups:
+            file_groups[abc_dir] = []
+        file_groups[abc_dir].append((abc_file, filename))
+    
+    # For each directory, choose the best file
+    selected_files = []
+    for abc_dir, files in file_groups.items():
+        # Sort files to prioritize processed ones (without "raw")
+        # Priority: 1) files without "raw", 2) files with "raw"
+        processed_files = [(path, name) for path, name in files if "raw" not in name]
+        raw_files = [(path, name) for path, name in files if "raw" in name]
+        
+        if processed_files:
+            # Use the first processed file (alphabetically)
+            selected_files.append(sorted(processed_files)[0][0])
+            print(f"[INFO] Selected processed file: {sorted(processed_files)[0][1]}")
+            if raw_files:
+                print(f"[INFO] Skipped raw file(s): {[name for _, name in raw_files]}")
+        elif raw_files:
+            # Fallback to raw files if no processed files
+            selected_files.append(sorted(raw_files)[0][0])
+            print(f"[WARN] Using raw file (no processed file found): {sorted(raw_files)[0][1]}")
+            
+    print(f"Selected {len(selected_files)} files after prioritization")
+    
+    # Debug: print first few selected files
+    if selected_files:
+        print("Example selected paths:")
+        for i, f in enumerate(selected_files[:3]):
+            print(f"  {f}")
+            
+    file_info = []
+    for abc_file in selected_files:
         # Parse path structure
         # Expected: .../composer=X/instrumental_Y/steer_by_Z/COEF/generated_*.abc
         parts = Path(abc_file).parts

@@ -24,8 +24,36 @@ def normalize(raw: str) -> str:
     x = REHEARSAL_RE.sub('', x)
     # collapse multiple newlines to a single newline
     x = re.sub(r'\n{2,}', '\n', x)
-    # strip pure-empty lines
-    lines = [ln.rstrip() for ln in x.split('\n') if ln.strip()]
+    
+    # Process lines and fix common ABC issues
+    lines = []
+    for ln in x.split('\n'):
+        stripped = ln.strip()
+        if not stripped:
+            continue
+            
+        # Skip problematic directives
+        if (stripped.startswith('%%MIDI') or 
+            stripped.startswith('%%score') or
+            stripped == '%%score1234'):
+            continue
+            
+        # Fix voice definitions - remove invalid characters from voice names
+        if stripped.startswith('V:'):
+            # Clean voice definition: keep only V:number format
+            voice_match = re.match(r'V:(\d+)', stripped)
+            if voice_match:
+                ln = f'V:{voice_match.group(1)}'
+            else:
+                continue  # Skip invalid voice definitions
+                
+        # Fix problematic note sequences that cause parsing errors
+        # Remove isolated commas that cause "misplaced symbol" errors
+        ln = re.sub(r'\bCO,\b', 'C,', ln)  # Fix CO, -> C,
+        ln = re.sub(r'\b([A-G][,\']*)O([,\']*)\b', r'\1\2', ln)  # Fix other O insertions
+        
+        lines.append(ln.rstrip())
+    
     return '\n'.join(lines)
 
 def ensure_min_header(text: str, title: str) -> str:

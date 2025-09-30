@@ -470,7 +470,7 @@ def create_producer(
     steering_vector = generation_config.get('steering_vector')
     steering_strength = generation_config.get('steering_strength', 0.0)
     max_time = generation_config.get('max_time', 20 * 60)  # 20 minutes
-    max_length = generation_config.get('max_length', 102400)
+    max_length = generation_config.get('max_length', 2048)
     abc_protected = generation_config.get('abc_protected', True)
     
     gen_fn = generate_with_steering_abc_protected if abc_protected else generate_with_steering

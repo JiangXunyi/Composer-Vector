@@ -14,7 +14,29 @@
         // "args": "${command:pickArgs}",
         "cwd": "${workspaceFolder}",
         "justMyCode": true,
-        }
+        },
+        {
+        "name": "one_vs_all_eval (module)",
+        "type": "debugpy",
+        "request": "launch",
+        "module": "composerito.utils.one_vs_all_eval",  
+        "python": "/home/xunyijiang/miniconda3/envs/yue/bin/python",
+        "console": "integratedTerminal",
+        "cwd": "${workspaceFolder}",
+        "justMyCode": false,
+        "env": {
+            "PYTHONPATH": "${workspaceFolder}"             
+        },
+        "args": [
+            "--run_dir", "/deepfreeze/xunyijiang/projects/composerito/results/all_runs_steering/merged",
+            "--target_instrument", "Keyboard",
+            "--target_composers", "Bach", "Beethoven", "Chopin", "Debussy", "Haydn", "Liszt", "Mozart", "Rachmaninoff", "Ravel", "Schubert", "Schumann", "Scriabin",
+            "--target_coefficients", "0.200", "0.500",
+            "--layer", "11",
+            "--baseline_strategy", "any",
+            "--out", "/deepfreeze/xunyijiang/projects/composerito/results/all_runs_steering/results_analysis/one_vs_all_eval"
+        ]
+        },
     ]
 
 }

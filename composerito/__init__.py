@@ -16,13 +16,21 @@ from .utils import paths
 from .steer import generation
 from .steer import activation_collector
 from .utils import metadata
-from .scripts import analysis
+
+# Optional import for analysis - requires sklearn
+try:
+    from .scripts import analysis
+except ImportError:
+    analysis = None
 
 __version__ = "1.0.0"
 __all__ = [
     "paths", 
     "generation", 
     "activation_collector", 
-    "metadata", 
-    "analysis"
+    "metadata"
 ]
+
+# Add analysis to __all__ only if it was imported successfully
+if analysis is not None:
+    __all__.append("analysis")

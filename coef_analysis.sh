@@ -5,11 +5,11 @@ set -e
 
 
 WORKSPACE_DIR="/home/xunyijiang/projects/music/Continues"
-EMBEDDING_PATH="/deepfreeze/xunyijiang/projects/composerito/embedding_composer/asap-dataset/asap_embeddings.pth"
-OUTPUT_ROOT="/deepfreeze/xunyijiang/projects/composerito"
+EMBEDDING_PATH="/deepfreeze/xunyijiang/projects/composerito/embedding_composer/text_embeddings/text_notagen_12_composer.pth"
+OUTPUT_ROOT="/deepfreeze/xunyijiang/projects/composerito/results/all_runs_coef"
 # STEERING_COMPOSERS='Bach Mozart Haydn Beethoven Brahms Chopin Schumann Liszt Prokofiev Rachmaninoff'
 STEERING_COMPOSERS='Bach Mozart Beethoven Chopin Rachmaninoff'
-GPU_ID=6
+GPU_ID=1
 STRENGTHS="-1 -0.9 -0.8 -0.7 -0.6 -0.5 -0.4 -0.3 -0.2 -0.1 0.0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0"
 
 
@@ -25,10 +25,10 @@ echo ""
 
 # check files
 PROMPT_FILES=(
-    "composerito/utils/prompts_coef1.txt"
-    "composerito/utils/prompts_coef2.txt"
-    "composerito/utils/prompts_coef3.txt"
-    "composerito/utils/prompts_coef4.txt"
+    "composerito/utils/prompts/prompts_coef1.txt"
+    "composerito/utils/prompts/prompts_coef2.txt"
+    "composerito/utils/prompts/prompts_coef3.txt"
+    "composerito/utils/prompts/prompts_coef4.txt"
 )
 
 for i in "${!PROMPT_FILES[@]}"; do
@@ -52,14 +52,15 @@ run_part() {
     echo "[Part $part_num] process $prompts_file"
     echo "[Part $part_num] log file: $log_file"
 
-    CUDA_VISIBLE_DEVICES=$GPU_ID python -m composerito.steer.steering_notagen \
-        --cross-composer \
+    CUDA_VISIBLE_DEVICES=$GPU_ID python -m composerito.steer.steering_notagen_text \
         --embedding-path "$EMBEDDING_PATH" \
         --prompts-path "$prompts_file" \
         --output-root "$OUTPUT_ROOT" \
         --steering-composers $STEERING_COMPOSERS \
         --strengths $STRENGTHS \
         --use-mean \
+        --layer 4 \
+        --abc-protected \
         > "$log_file" 2>&1
 
     echo "[Part $part_num] finished"
