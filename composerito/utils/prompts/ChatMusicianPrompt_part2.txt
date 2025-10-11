@@ -1,0 +1,2 @@
+Human: Provide a musical piece that draws inspiration from Mozart's compositions. </s> Assistant:
+Human: Provide a musical piece that draws inspiration from Rachmaninoff's compositions. </s> Assistant:

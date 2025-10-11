@@ -16,13 +16,22 @@ CTRL_RUN = re.compile(r'[\x00-\x08\x0b-\x1f\x7f]+')
 CTRL_DROP = re.compile(r'[\x00-\x08\x0b-\x1f\x7f]')
 REHEARSAL_RE = re.compile(r'\[r:\s*\d+\s*/\s*\d+\s*\]')
 
+def _strip_chat_prompt(text: str) -> str:
+    raw = text or ""
+    idx = raw.find("Assistant:")
+    if idx != -1:
+        raw = raw[idx + len("Assistant:") :]
+    raw = raw.lstrip()
+    x_idx = raw.find("X:")
+    return raw[x_idx:] if x_idx != -1 else raw
+
 def normalize(raw: str) -> str:
     x = raw.replace('\r\n', '\n').replace('\r', '\n')
     x = CTRL_RUN.sub('\n', x)
     x = CTRL_DROP.sub('', x)
     # remove rehearsal markers globally
     x = REHEARSAL_RE.sub('', x)
-    # collapse multiple newlines to a single newline
+    x = _strip_chat_prompt(x)
     x = re.sub(r'\n{2,}', '\n', x)
     
     # Process lines and fix common ABC issues

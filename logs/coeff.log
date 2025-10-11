@@ -1,0 +1,188 @@
+Loading baseline dictionary from /deepfreeze/xunyijiang/projects/composerito/results/text/notagen/composer_text_embeddings_instrument.pth
+Loaded baselines for 11 composers
+Available instruments: ['Chamber', 'Keyboard', 'Orchestra']
+[info] Using pre-loaded baseline dictionary
+[info] Loaded 11 baselines for instrument 'Keyboard'
+
+[info] Adding baseline self-comparison rows for 11 composers
+[DEBUG] Scanning 5 composer directories
+[DEBUG] Found 5 unique steering names
+[info] Auto-discovered 5 steering names
+  - Bach
+  - Beethoven
+  - Chopin
+  - Mozart
+  - Rachmaninoff
+
+[info] Processing all 5 composer directories
+
+[DEBUG] Scanning for embeddings:
+  - Instrument: Keyboard
+  - Coefficients: ['0.150', '0.180', '0.210', '0.240', '0.270', '0.300']
+  - File pattern: m3_*.pth
+  - Steering composers: 5
+
+[DEBUG] Bach__Johann_Sebastian: found 5 steer_by_* directories
+[DEBUG] Bach__Johann_Sebastian/steer_by_Bach/0.150: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+[DEBUG] Bach__Johann_Sebastian/steer_by_Bach/0.180: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+[DEBUG] Bach__Johann_Sebastian/steer_by_Bach/0.210: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+[DEBUG] Bach__Johann_Sebastian/steer_by_Bach/0.240: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+[DEBUG] Bach__Johann_Sebastian/steer_by_Bach/0.270: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+[DEBUG] Bach__Johann_Sebastian/steer_by_Bach/0.300: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+[DEBUG] Bach__Johann_Sebastian/steer_by_Beethoven/0.150: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+[DEBUG] Bach__Johann_Sebastian/steer_by_Beethoven/0.180: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+[DEBUG] Bach__Johann_Sebastian/steer_by_Beethoven/0.210: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+[DEBUG] Bach__Johann_Sebastian/steer_by_Beethoven/0.240: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+[DEBUG] Bach__Johann_Sebastian/steer_by_Beethoven/0.270: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+[DEBUG] Bach__Johann_Sebastian/steer_by_Beethoven/0.300: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+[DEBUG] Bach__Johann_Sebastian/steer_by_Chopin/0.150: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+[DEBUG] Bach__Johann_Sebastian/steer_by_Chopin/0.180: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+[DEBUG] Bach__Johann_Sebastian/steer_by_Chopin/0.210: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+[DEBUG] Bach__Johann_Sebastian/steer_by_Chopin/0.240: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+[DEBUG] Bach__Johann_Sebastian/steer_by_Chopin/0.270: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+[DEBUG] Bach__Johann_Sebastian/steer_by_Chopin/0.300: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+[DEBUG] Bach__Johann_Sebastian/steer_by_Mozart/0.150: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+[DEBUG] Bach__Johann_Sebastian/steer_by_Mozart/0.180: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+[DEBUG] Bach__Johann_Sebastian/steer_by_Mozart/0.210: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+[DEBUG] Bach__Johann_Sebastian/steer_by_Mozart/0.240: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+[DEBUG] Bach__Johann_Sebastian/steer_by_Mozart/0.270: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+[DEBUG] Bach__Johann_Sebastian/steer_by_Mozart/0.300: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+[DEBUG] Bach__Johann_Sebastian/steer_by_Rachmaninoff/0.150: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+[DEBUG] Bach__Johann_Sebastian/steer_by_Rachmaninoff/0.180: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+[DEBUG] Bach__Johann_Sebastian/steer_by_Rachmaninoff/0.210: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+[DEBUG] Bach__Johann_Sebastian/steer_by_Rachmaninoff/0.240: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+[DEBUG] Bach__Johann_Sebastian/steer_by_Rachmaninoff/0.270: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+[DEBUG] Bach__Johann_Sebastian/steer_by_Rachmaninoff/0.300: no matching files, have: ['generated_Bach__Johann_Sebastian_Keyboard_raw.abc', 'generated_Bach__Johann_Sebastian_Keyboard.abc', 'generated_Bach__Johann_Sebastian_Keyboard.xml']
+
+[DEBUG] Chopin__Frederic: found 5 steer_by_* directories
+[DEBUG] Chopin__Frederic/steer_by_Bach/0.150: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+[DEBUG] Chopin__Frederic/steer_by_Bach/0.180: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+[DEBUG] Chopin__Frederic/steer_by_Bach/0.210: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+[DEBUG] Chopin__Frederic/steer_by_Bach/0.240: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+[DEBUG] Chopin__Frederic/steer_by_Bach/0.270: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+[DEBUG] Chopin__Frederic/steer_by_Bach/0.300: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+[DEBUG] Chopin__Frederic/steer_by_Beethoven/0.150: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+[DEBUG] Chopin__Frederic/steer_by_Beethoven/0.180: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+[DEBUG] Chopin__Frederic/steer_by_Beethoven/0.210: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+[DEBUG] Chopin__Frederic/steer_by_Beethoven/0.240: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+[DEBUG] Chopin__Frederic/steer_by_Beethoven/0.270: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+[DEBUG] Chopin__Frederic/steer_by_Beethoven/0.300: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+[DEBUG] Chopin__Frederic/steer_by_Chopin/0.150: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+[DEBUG] Chopin__Frederic/steer_by_Chopin/0.180: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+[DEBUG] Chopin__Frederic/steer_by_Chopin/0.210: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+[DEBUG] Chopin__Frederic/steer_by_Chopin/0.240: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+[DEBUG] Chopin__Frederic/steer_by_Chopin/0.270: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+[DEBUG] Chopin__Frederic/steer_by_Chopin/0.300: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+[DEBUG] Chopin__Frederic/steer_by_Mozart/0.150: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+[DEBUG] Chopin__Frederic/steer_by_Mozart/0.180: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+[DEBUG] Chopin__Frederic/steer_by_Mozart/0.210: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+[DEBUG] Chopin__Frederic/steer_by_Mozart/0.240: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+[DEBUG] Chopin__Frederic/steer_by_Mozart/0.270: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+[DEBUG] Chopin__Frederic/steer_by_Mozart/0.300: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+[DEBUG] Chopin__Frederic/steer_by_Rachmaninoff/0.150: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+[DEBUG] Chopin__Frederic/steer_by_Rachmaninoff/0.180: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+[DEBUG] Chopin__Frederic/steer_by_Rachmaninoff/0.210: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+[DEBUG] Chopin__Frederic/steer_by_Rachmaninoff/0.240: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+[DEBUG] Chopin__Frederic/steer_by_Rachmaninoff/0.270: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+[DEBUG] Chopin__Frederic/steer_by_Rachmaninoff/0.300: no matching files, have: ['generated_Chopin__Frederic_Keyboard_raw.abc', 'generated_Chopin__Frederic_Keyboard.abc', 'generated_Chopin__Frederic_Keyboard.xml']
+
+[DEBUG] Mozart__Wolfgang_Amadeus: found 5 steer_by_* directories
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Bach/0.150: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Bach/0.180: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Bach/0.210: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Bach/0.240: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Bach/0.270: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Bach/0.300: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Beethoven/0.150: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Beethoven/0.180: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Beethoven/0.210: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Beethoven/0.240: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Beethoven/0.270: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Beethoven/0.300: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Chopin/0.150: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Chopin/0.180: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Chopin/0.210: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Chopin/0.240: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Chopin/0.270: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Chopin/0.300: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Mozart/0.150: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Mozart/0.180: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Mozart/0.210: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Mozart/0.240: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Mozart/0.270: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Mozart/0.300: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Rachmaninoff/0.150: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Rachmaninoff/0.180: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Rachmaninoff/0.210: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Rachmaninoff/0.240: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Rachmaninoff/0.270: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+[DEBUG] Mozart__Wolfgang_Amadeus/steer_by_Rachmaninoff/0.300: no matching files, have: ['generated_Mozart__Wolfgang_Amadeus_Keyboard_raw.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.abc', 'generated_Mozart__Wolfgang_Amadeus_Keyboard.xml']
+
+[DEBUG] Beethoven__Ludwig_van: found 5 steer_by_* directories
+[DEBUG] Beethoven__Ludwig_van/steer_by_Bach/0.150: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+[DEBUG] Beethoven__Ludwig_van/steer_by_Bach/0.180: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+[DEBUG] Beethoven__Ludwig_van/steer_by_Bach/0.210: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+[DEBUG] Beethoven__Ludwig_van/steer_by_Bach/0.240: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+[DEBUG] Beethoven__Ludwig_van/steer_by_Bach/0.270: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+[DEBUG] Beethoven__Ludwig_van/steer_by_Bach/0.300: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+[DEBUG] Beethoven__Ludwig_van/steer_by_Beethoven/0.150: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+[DEBUG] Beethoven__Ludwig_van/steer_by_Beethoven/0.180: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+[DEBUG] Beethoven__Ludwig_van/steer_by_Beethoven/0.210: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+[DEBUG] Beethoven__Ludwig_van/steer_by_Beethoven/0.240: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+[DEBUG] Beethoven__Ludwig_van/steer_by_Beethoven/0.270: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+[DEBUG] Beethoven__Ludwig_van/steer_by_Beethoven/0.300: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+[DEBUG] Beethoven__Ludwig_van/steer_by_Chopin/0.150: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+[DEBUG] Beethoven__Ludwig_van/steer_by_Chopin/0.180: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+[DEBUG] Beethoven__Ludwig_van/steer_by_Chopin/0.210: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+[DEBUG] Beethoven__Ludwig_van/steer_by_Chopin/0.240: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+[DEBUG] Beethoven__Ludwig_van/steer_by_Chopin/0.270: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+[DEBUG] Beethoven__Ludwig_van/steer_by_Chopin/0.300: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+[DEBUG] Beethoven__Ludwig_van/steer_by_Mozart/0.150: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+[DEBUG] Beethoven__Ludwig_van/steer_by_Mozart/0.180: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+[DEBUG] Beethoven__Ludwig_van/steer_by_Mozart/0.210: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+[DEBUG] Beethoven__Ludwig_van/steer_by_Mozart/0.240: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+[DEBUG] Beethoven__Ludwig_van/steer_by_Mozart/0.270: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+[DEBUG] Beethoven__Ludwig_van/steer_by_Mozart/0.300: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+[DEBUG] Beethoven__Ludwig_van/steer_by_Rachmaninoff/0.150: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+[DEBUG] Beethoven__Ludwig_van/steer_by_Rachmaninoff/0.180: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+[DEBUG] Beethoven__Ludwig_van/steer_by_Rachmaninoff/0.210: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+[DEBUG] Beethoven__Ludwig_van/steer_by_Rachmaninoff/0.240: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+[DEBUG] Beethoven__Ludwig_van/steer_by_Rachmaninoff/0.270: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+[DEBUG] Beethoven__Ludwig_van/steer_by_Rachmaninoff/0.300: no matching files, have: ['generated_Beethoven__Ludwig_van_Keyboard_raw.abc', 'generated_Beethoven__Ludwig_van_Keyboard.abc', 'generated_Beethoven__Ludwig_van_Keyboard.xml']
+
+[DEBUG] Rachmaninoff__Sergei: found 5 steer_by_* directories
+[DEBUG] Rachmaninoff__Sergei/steer_by_Bach/0.150: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+[DEBUG] Rachmaninoff__Sergei/steer_by_Bach/0.180: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+[DEBUG] Rachmaninoff__Sergei/steer_by_Bach/0.210: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+[DEBUG] Rachmaninoff__Sergei/steer_by_Bach/0.240: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+[DEBUG] Rachmaninoff__Sergei/steer_by_Bach/0.270: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+[DEBUG] Rachmaninoff__Sergei/steer_by_Bach/0.300: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+[DEBUG] Rachmaninoff__Sergei/steer_by_Beethoven/0.150: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+[DEBUG] Rachmaninoff__Sergei/steer_by_Beethoven/0.180: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+[DEBUG] Rachmaninoff__Sergei/steer_by_Beethoven/0.210: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+[DEBUG] Rachmaninoff__Sergei/steer_by_Beethoven/0.240: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+[DEBUG] Rachmaninoff__Sergei/steer_by_Beethoven/0.270: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+[DEBUG] Rachmaninoff__Sergei/steer_by_Beethoven/0.300: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+[DEBUG] Rachmaninoff__Sergei/steer_by_Chopin/0.150: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+[DEBUG] Rachmaninoff__Sergei/steer_by_Chopin/0.180: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+[DEBUG] Rachmaninoff__Sergei/steer_by_Chopin/0.210: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+[DEBUG] Rachmaninoff__Sergei/steer_by_Chopin/0.240: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+[DEBUG] Rachmaninoff__Sergei/steer_by_Chopin/0.270: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+[DEBUG] Rachmaninoff__Sergei/steer_by_Chopin/0.300: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+[DEBUG] Rachmaninoff__Sergei/steer_by_Mozart/0.150: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+[DEBUG] Rachmaninoff__Sergei/steer_by_Mozart/0.180: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+[DEBUG] Rachmaninoff__Sergei/steer_by_Mozart/0.210: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+[DEBUG] Rachmaninoff__Sergei/steer_by_Mozart/0.240: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+[DEBUG] Rachmaninoff__Sergei/steer_by_Mozart/0.270: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+[DEBUG] Rachmaninoff__Sergei/steer_by_Mozart/0.300: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+[DEBUG] Rachmaninoff__Sergei/steer_by_Rachmaninoff/0.150: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+[DEBUG] Rachmaninoff__Sergei/steer_by_Rachmaninoff/0.180: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+[DEBUG] Rachmaninoff__Sergei/steer_by_Rachmaninoff/0.210: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+[DEBUG] Rachmaninoff__Sergei/steer_by_Rachmaninoff/0.240: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+[DEBUG] Rachmaninoff__Sergei/steer_by_Rachmaninoff/0.270: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+[DEBUG] Rachmaninoff__Sergei/steer_by_Rachmaninoff/0.300: no matching files, have: ['generated_Rachmaninoff__Sergei_Keyboard_raw.abc', 'generated_Rachmaninoff__Sergei_Keyboard.abc', 'generated_Rachmaninoff__Sergei_Keyboard.xml']
+
+[info] Processed 0 embedding files from 0 directories
+[done] samples csv: /deepfreeze/xunyijiang/projects/composerito/results/all_runs_coef/analysis_one_vs_all_10_04_2/one_vs_all_samples.csv
+[done] summary csv: /deepfreeze/xunyijiang/projects/composerito/results/all_runs_coef/analysis_one_vs_all_10_04_2/one_vs_all_summary.csv
+  Total rows: 11 (including 11 baseline rows)

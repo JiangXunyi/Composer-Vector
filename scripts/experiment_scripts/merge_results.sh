@@ -1,7 +1,7 @@
 #!/bin/bash
 # 简单合并多个时间戳目录到一个 merged 目录
 
-ROOT="/deepfreeze/xunyijiang/projects/composerito/results/all_runs_steering"
+ROOT="/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_steering"
 DEST="$ROOT/merged"
 mkdir -p "$DEST"
 

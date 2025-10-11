@@ -1,0 +1,6 @@
+Human: Provide a musical piece that draws inspiration from Mozart's compositions. </s>
+Human: Provide a musical piece that draws inspiration from Rachmaninoff's compositions. </s>
+Human: Provide a musical piece that draws inspiration from Ravel's compositions. </s>
+Human: Provide a musical piece that draws inspiration from Schubert's compositions. </s>
+Human: Provide a musical piece that draws inspiration from Schumann's compositions. </s>
+Human: Provide a musical piece that draws inspiration from Scriabin's compositions. </s>

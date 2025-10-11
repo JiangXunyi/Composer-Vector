@@ -1,0 +1,668 @@
+Run timestamp: 2025-10-03_22-55-22
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [01:11<01:11, 71.68s/it]Loading checkpoint shards: 100%|██████████| 2/2 [01:42<00:00, 47.93s/it]Loading checkpoint shards: 100%|██████████| 2/2 [01:42<00:00, 51.50s/it]
+-- decoded from utf-8
+**misplaced symbol: )
+A2G2A2|G2FEE2D2|DCB,4A,B,| !fermata!D6z2)|] 
+----------------------------------------^
+**misplaced symbol: )
+ G2FEE2DF,|E,2D,E,A,G,G,2|!fermata!D,6z2)|] 
+----------------------------------------^
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['h', 'o', 'w']
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Mozart/steer_by_Bach/L20_a0.0_s1.0_maxnew1024/generated_Mozart.xml written
+-- done in 0.15 secs
+-- decoded from utf-8
+**misplaced symbol: "
+"F,2"E/G#"^G,,2"Am"!fermata!A,,2"C"C,2| "C
+----------------------------------------^
+**misplaced symbol: "
+"F,2"E/G#"^G,,2"Am"!fermata!A,,2"C"C,2| "C
+----------------------------------------^
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['h', 'o', 'w']
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Mozart/steer_by_Bach/L20_a0.03_s1.0_maxnew1024/generated_Mozart.xml written
+-- done in 0.17 secs
+-- decoded from utf-8
+**misplaced symbol: /
+6ED|C2C2B,2CD|E2DC!fermata!D2E2|ECGFEFGT/F/|ED/C/DE!fermata!C2ED| C2C2B,2CD|E2DC
+----------------------------------------^
+**misplaced symbol: /
+ED| C2C2B,2CD|E2DC!fermata!D2E2|ECGFEFGT/F/|ED/C/DE!fermata!C2C2|IDAGFGC2| C2CB,
+----------------------------------------^
+**misplaced symbol: "
+,2"Dm"D,2"C"!fermata!C,2"C"CB,| "C/E"E,C"G
+----------------------------------------^
+**misplaced symbol: "
+,2"Dm"D,2"C"!fermata!C,2"C"CB,| "C/E"E,C"G
+----------------------------------------^
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['h', 'o', 'w']
+-- unhandled note decorations: ['I']
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Mozart/steer_by_Bach/L20_a0.06_s1.0_maxnew1024/generated_Mozart.xml written
+-- done in 0.17 secs
+-- decoded from utf-8
+**misplaced symbol: )
+A2G2A2|G2FEE2D2|DCB,4A,B,| !fermata!D6z2)|] 
+----------------------------------------^
+**misplaced symbol: )
+2|G,2A,CB,3A,|BCDB,G,2A,B,|!fermata!D6z2)|] 
+----------------------------------------^
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['h', 'o', 'w']
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Mozart/steer_by_Bach/L20_a0.09_s1.0_maxnew1024/generated_Mozart.xml written
+-- done in 0.16 secs
+-- decoded from utf-8
+**misplaced symbol: "
+| "C/E"E,2"Bdim/D"D,2"Bdim"D,2"Am/C"C,2|"G
+----------------------------------------^
+**misplaced symbol: "
+| "C/E"E,2"Bdim/D"D,2"Bdim"D,2"Am/C"C,2|"G
+----------------------------------------^
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['h', 'o', 'w']
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Mozart/steer_by_Bach/L20_a0.12_s1.0_maxnew1024/generated_Mozart.xml written
+-- done in 0.16 secs
+-- decoded from utf-8
+**misplaced symbol: "
+"^G,2"G#dim7"^A,2"Em"!fermata!E,2"C"C,2|"C
+----------------------------------------^
+**misplaced symbol: "
+"^G,2"G#dim7"^A,2"Em"!fermata!E,2"C"C,2|"C
+----------------------------------------^
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['h', 'o', 'w']
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Mozart/steer_by_Mozart/L20_a0.0_s1.0_maxnew1024/generated_Mozart.xml written
+-- done in 0.15 secs
+-- decoded from utf-8
+**misplaced symbol: )
+A2G2A2|G2FEE2D2|DCB,4A,B,| !fermata!D6z2)z2|] 
+----------------------------------------^
+**misplaced symbol: "
+ata!G,2"C"C,2|"C/E"E,2"G/B"B,2"Am7/C"Ca,"
+----------------------------------------^
+**misplaced symbol: "
+ata!G,2"C"C,2|"C/E"E,2"G/B"B,2"Am7/C"Ca,"
+----------------------------------------^
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['h', 'o', 'w']
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Mozart/steer_by_Mozart/L20_a0.03_s1.0_maxnew1024/generated_Mozart.xml written
+-- done in 0.15 secs
+-- decoded from utf-8
+**misplaced symbol: ,
+2F,2G,2C2| CB,A,2G,4|G,2F,G,A,B,C2|C2B,2,D,4|!fermata!D,6z2|] 
+----------------------------------------^
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['h', 'o', 'w']
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Mozart/steer_by_Mozart/L20_a0.06_s1.0_maxnew1024/generated_Mozart.xml written
+-- done in 0.15 secs
+-- decoded from utf-8
+**misplaced symbol: 2
+a!B,2CD|E2CAPB4|A2^G2!fermata!A2=GA| G2Q2F2C2|CEDC!fermata!B,2B2|B2A2A2GF|EFED!f
+----------------------------------------^
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['h', 'o', 'w']
+-- unhandled note decorations: ['Q']
+-- unhandled note decorations: ['J']
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Mozart/steer_by_Mozart/L20_a0.09_s1.0_maxnew1024/generated_Mozart.xml written
+-- done in 0.16 secs
+-- decoded from utf-8
+**misplaced symbol: 2
+a!A2A2| AGF2GFED|CDE2!fermata!E2E2|G2C2K28^F2|E3DG2!fermata!G2G2|G^FGA/B/CD/E/A,
+----------------------------------------^
+**misplaced symbol: 8
+!A2A2| AGF2GFED|CDE2!fermata!E2E2|G2C2K28^F2|E3DG2!fermata!G2G2|G^FGA/B/CD/E/A,D
+----------------------------------------^
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['h', 'o', 'w']
+-- unhandled note decorations: ['K']
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Mozart/steer_by_Mozart/L20_a0.12_s1.0_maxnew1024/generated_Mozart.xml written
+-- done in 0.15 secs
+-- decoded from utf-8
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['h', 'o', 'w']
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Mozart/steer_by_Beethoven/L20_a0.0_s1.0_maxnew1024/generated_Mozart.xml written
+-- done in 0.16 secs
+-- decoded from utf-8
+**misplaced symbol: 2
+a!B,2CD|E2CAPB4|A2^G2!fermata!A2=GA| G2Q2F2C2|CFED!fermata!B,2CD|EFGAGFGF|EFEDDC
+----------------------------------------^
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['h', 'o', 'w']
+-- unhandled note decorations: ['Q']
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Mozart/steer_by_Beethoven/L20_a0.03_s1.0_maxnew1024/generated_Mozart.xml written
+-- done in 0.16 secs
+-- decoded from utf-8
+**misplaced symbol: "
+/E"E,2"Am"!fermata!A,2"C"C,D,|"Am9/B"C,2"G/
+----------------------------------------^
+**misplaced symbol: "
+/E"E,2"Am"!fermata!A,2"C"C,D,|"Am9/B"C,2"G/
+----------------------------------------^
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['h', 'o', 'w']
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Mozart/steer_by_Beethoven/L20_a0.06_s1.0_maxnew1024/generated_Mozart.xml written
+-- done in 0.15 secs
+-- decoded from utf-8
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['h', 'o', 'w']
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Mozart/steer_by_Beethoven/L20_a0.09_s1.0_maxnew1024/generated_Mozart.xml written
+-- done in 0.16 secs
+-- decoded from utf-8
+**misplaced symbol: )
+A2G2A2|G2FEE2D2|DCB,4A,B,| !fermata!D6z2)z2|] 
+----------------------------------------^
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['h', 'o', 'w']
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Mozart/steer_by_Beethoven/L20_a0.12_s1.0_maxnew1024/generated_Mozart.xml written
+-- done in 0.15 secs
+-- decoded from utf-8
+**misplaced symbol: "
+[V:4][V:4] z6"C"C,2|"C
+--------------------^
+**misplaced symbol: "
+[V:4][V:4] z6"C"C,2|"C
+--------------------^
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['h', 'o', 'w']
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Mozart/steer_by_Chopin/L20_a0.0_s1.0_maxnew1024/generated_Mozart.xml written
+-- done in 0.16 secs
+-- decoded from utf-8
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['h', 'o', 'w']
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Mozart/steer_by_Chopin/L20_a0.03_s1.0_maxnew1024/generated_Mozart.xml written
+-- done in 0.16 secs
+-- decoded from utf-8
+**misplaced symbol: 2
+a!A2A2| AGF2GFED|CDE2!fermata!E2E2|G2C2K28^F2|E3DG2!fermata!G2G2|G^FGA/B/CD/E/A,
+----------------------------------------^
+**misplaced symbol: 8
+!A2A2| AGF2GFED|CDE2!fermata!E2E2|G2C2K28^F2|E3DG2!fermata!G2G2|G^FGA/B/CD/E/A,D
+----------------------------------------^
+**misplaced symbol: "
+ata!E,2"C"C,2|"C/E"E,F,"G/G"G,F,"C/E"E,2"F/
+----------------------------------------^
+**misplaced symbol: "
+ata!E,2"C"C,2|"C/E"E,F,"G/G"G,F,"C/E"E,2"F/
+----------------------------------------^
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['h', 'o', 'w']
+-- unhandled note decorations: ['K']
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Mozart/steer_by_Chopin/L20_a0.06_s1.0_maxnew1024/generated_Mozart.xml written
+-- done in 0.15 secs
+-- decoded from utf-8
+**misplaced symbol: )
+A2G2A2|G2FEE2D2|DCB,4A,B,| !fermata!D6z2)
+----------------------------------------^
+**misplaced symbol: )
+A2G2A2|G2FEE2D2|DCB,4A,B,| !fermata!D6z2)
+----------------------------------------^
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['h', 'o', 'w']
+-- skipped I-field: empty voice
+-- skipped I-field: empty voice
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Mozart/steer_by_Chopin/L20_a0.09_s1.0_maxnew1024/generated_Mozart.xml written
+-- done in 0.09 secs
+-- decoded from utf-8
+**misplaced symbol: "
+m7"^G,A,"Am"A,=G,"Bdim/F"F,2| "G7/F"F,E,"D
+----------------------------------------^
+**misplaced symbol: "
+m7"^G,A,"Am"A,=G,"Bdim/F"F,2| "G7/F"F,E,"D
+----------------------------------------^
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['h', 'o', 'w']
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Mozart/steer_by_Chopin/L20_a0.12_s1.0_maxnew1024/generated_Mozart.xml written
+-- done in 0.15 secs
+-- decoded from utf-8
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['h', 'o', 'w']
+-- skipped I-field: empty voice
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Mozart/steer_by_Rachmaninoff/L20_a0.0_s1.0_maxnew1024/generated_Mozart.xml written
+-- done in 0.15 secs
+-- decoded from utf-8
+-- skipped header: (field X,1)
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Mozart/steer_by_Rachmaninoff/L20_a0.03_s1.0_maxnew1024/generated_Mozart.xml written
+-- done in 0.14 secs
+-- decoded from utf-8
+**misplaced symbol: )
+A2G2A2|G2FEE2D2|DCB,4A,B,| !fermata!D6z2)
+----------------------------------------^
+**misplaced symbol: )
+A2G2A2|G2FEE2D2|DCB,4A,B,| !fermata!D6z2)
+----------------------------------------^
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['h', 'o', 'w']
+-- skipped I-field: empty voice
+-- skipped I-field: empty voice
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Mozart/steer_by_Rachmaninoff/L20_a0.06_s1.0_maxnew1024/generated_Mozart.xml written
+-- done in 0.09 secs
+-- decoded from utf-8
+**misplaced symbol: )
+A2G2A2|G2FEE2D2|DCB,4A,B,| !fermata!D6z2)z2|] 
+----------------------------------------^
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['h', 'o', 'w']
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Mozart/steer_by_Rachmaninoff/L20_a0.09_s1.0_maxnew1024/generated_Mozart.xml written
+-- done in 0.15 secs
+-- decoded from utf-8
+**misplaced symbol: )
+A2G2A2|G2FEE2D2|DCB,4A,B,| !fermata!D6z2)z2|] 
+----------------------------------------^
+**misplaced symbol: "
+ata!G,2"C"C,2|"C/E"E,2"G/B"B,2"Am7/C"CA,"Dm
+----------------------------------------^
+**misplaced symbol: "
+ata!G,2"C"C,2|"C/E"E,2"G/B"B,2"Am7/C"CA,"Dm
+----------------------------------------^
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['h', 'o', 'w']
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Mozart/steer_by_Rachmaninoff/L20_a0.12_s1.0_maxnew1024/generated_Mozart.xml written
+-- done in 0.16 secs
+-- decoded from utf-8
+**misplaced symbol: ?
+mata!E4z2G,2|A,2G,2F,2G,2|A,2G,2^F,2G,2|?C,6z2|] 
+----------------------------------------^
+**misplaced symbol: "
+rmata!C,,4"G/B"B,,2"D7/A"A,,2| "C/E"E,,2"C
+----------------------------------------^
+**misplaced symbol: "
+rmata!C,,4"G/B"B,,2"D7/A"A,,2| "C/E"E,,2"C
+----------------------------------------^
+-- skipped header: (field X,1)
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Rachmaninoff/steer_by_Bach/L20_a0.0_s1.0_maxnew1024/generated_Rachmaninoff.xml written
+-- done in 0.14 secs
+-- decoded from utf-8
+-- skipped header: (field X,1)
+-- illegal duration 2/3
+-- illegal duration 2/3
+-- illegal duration 2/3
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Rachmaninoff/steer_by_Bach/L20_a0.03_s1.0_maxnew1024/generated_Rachmaninoff.xml written
+-- done in 0.15 secs
+-- decoded from utf-8
+-- skipped header: (field X,1)
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Rachmaninoff/steer_by_Bach/L20_a0.06_s1.0_maxnew1024/generated_Rachmaninoff.xml written
+-- done in 0.10 secs
+-- decoded from utf-8
+-- skipped header: (field X,1)
+-- skipped I-field: empty voice
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Rachmaninoff/steer_by_Bach/L20_a0.09_s1.0_maxnew1024/generated_Rachmaninoff.xml written
+-- done in 0.16 secs
+-- decoded from utf-8
+**misplaced symbol: ,
+=B,2C2|C2C>_B,!fermata!A,2C2|C2Ca,/B,/Ch,3^F,|
+----------------------------------------^
+**misplaced symbol: 3
+B,2C2|C2C>_B,!fermata!A,2C2|C2Ca,/B,/Ch,3^F,|
+----------------------------------------^
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['h']
+-- skipped I-field: empty voice
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Rachmaninoff/steer_by_Bach/L20_a0.12_s1.0_maxnew1024/generated_Rachmaninoff.xml written
+-- done in 0.15 secs
+-- decoded from utf-8
+**misplaced symbol: Y
+gfee|cannotbe!fermata!ga/g/f|eedc|C/D/EFY/48!fermata!A/4G/| ABc/B/A|!fermata!Gcd
+----------------------------------------^
+**misplaced symbol: /
+fee|cannotbe!fermata!ga/g/f|eedc|C/D/EFY/48!fermata!A/4G/| ABc/B/A|!fermata!Gcdc
+----------------------------------------^
+**misplaced symbol: 4
+ee|cannotbe!fermata!ga/g/f|eedc|C/D/EFY/48!fermata!A/4G/| ABc/B/A|!fermata!Gcdc|
+----------------------------------------^
+**misplaced symbol: 8
+e|cannotbe!fermata!ga/g/f|eedc|C/D/EFY/48!fermata!A/4G/| ABc/B/A|!fermata!Gcdc|B
+----------------------------------------^
+**misplaced symbol: "
+!fermata!D,4"A"A,,B,,"Dm/F"F,2| "Em"E,D,"C
+----------------------------------------^
+**misplaced symbol: "
+!fermata!D,4"A"A,,B,,"Dm/F"F,2| "Em"E,D,"C
+----------------------------------------^
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['s']
+-- unhandled note decorations: ['n', 'n', 'o', 't']
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Rachmaninoff/steer_by_Mozart/L20_a0.0_s1.0_maxnew1024/generated_Rachmaninoff.xml written
+-- done in 0.15 secs
+-- decoded from utf-8
+-- skipped header: (field X,1)
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Rachmaninoff/steer_by_Mozart/L20_a0.03_s1.0_maxnew1024/generated_Rachmaninoff.xml written
+-- done in 0.14 secs
+-- decoded from utf-8
+**misplaced symbol: Y
+gfee|cannotbe!fermata!ga/g/f|eedc|C/D/EFY/48!fermata!A/4G/| ABc/B/A|!fermata!Gcd
+----------------------------------------^
+**misplaced symbol: /
+fee|cannotbe!fermata!ga/g/f|eedc|C/D/EFY/48!fermata!A/4G/| ABc/B/A|!fermata!Gcdc
+----------------------------------------^
+**misplaced symbol: 4
+ee|cannotbe!fermata!ga/g/f|eedc|C/D/EFY/48!fermata!A/4G/| ABc/B/A|!fermata!Gcdc|
+----------------------------------------^
+**misplaced symbol: 8
+e|cannotbe!fermata!ga/g/f|eedc|C/D/EFY/48!fermata!A/4G/| ABc/B/A|!fermata!Gcdc|B
+----------------------------------------^
+**misplaced symbol: /
+E2E2|A,2DC/B,/A,3^F|!fermata!D2^C2A,3G,|/^F,/G,2G,2!fermata!G,4|] 
+----------------------------------------^
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['s']
+-- unhandled note decorations: ['n', 'n', 'o', 't']
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Rachmaninoff/steer_by_Mozart/L20_a0.06_s1.0_maxnew1024/generated_Rachmaninoff.xml written
+-- done in 0.14 secs
+-- decoded from utf-8
+-- skipped header: (field X,1)
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Rachmaninoff/steer_by_Mozart/L20_a0.09_s1.0_maxnew1024/generated_Rachmaninoff.xml written
+-- done in 0.14 secs
+-- decoded from utf-8
+-- skipped header: (field X,1)
+-- skipped I-field: empty voice
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Rachmaninoff/steer_by_Mozart/L20_a0.12_s1.0_maxnew1024/generated_Rachmaninoff.xml written
+-- done in 0.15 secs
+-- decoded from utf-8
+-- skipped header: (field X,1)
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Rachmaninoff/steer_by_Beethoven/L20_a0.0_s1.0_maxnew1024/generated_Rachmaninoff.xml written
+-- done in 0.15 secs
+-- decoded from utf-8
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['n']
+-- skipped I-field: empty voice
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Rachmaninoff/steer_by_Beethoven/L20_a0.03_s1.0_maxnew1024/generated_Rachmaninoff.xml written
+-- done in 0.15 secs
+-- decoded from utf-8
+-- skipped header: (field X,1)
+-- skipped I-field: empty voice
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Rachmaninoff/steer_by_Beethoven/L20_a0.06_s1.0_maxnew1024/generated_Rachmaninoff.xml written
+-- done in 0.16 secs
+-- decoded from utf-8
+**misplaced symbol: Y
+gfee|cannotbe!fermata!ga/g/f|eedc|C/D/EFY/4A/4B/4c/4| !fermata!A3z|] 
+----------------------------------------^
+**misplaced symbol: /
+fee|cannotbe!fermata!ga/g/f|eedc|C/D/EFY/4A/4B/4c/4| !fermata!A3z|] 
+----------------------------------------^
+**misplaced symbol: 4
+ee|cannotbe!fermata!ga/g/f|eedc|C/D/EFY/4A/4B/4c/4| !fermata!A3z|] 
+----------------------------------------^
+**misplaced symbol: /
+2G2c/d/e2c|cB/A/B2A2A2A2|!fermata!B2E2GQ/F/G2A|A^GA3G2F/E/F| E/D/C2B,/A,/B,2A,^G
+----------------------------------------^
+**misplaced symbol: )
+2A,^GA2|A,2B,/C/D2G2A2A2| !fermata!A,6z2)|| 
+----------------------------------------^
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['s']
+-- unhandled note decorations: ['n', 'n', 'o', 't']
+-- illegal duration 2/3
+-- unhandled note decorations: ['Q']
+-- skipped I-field: empty voice
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Rachmaninoff/steer_by_Beethoven/L20_a0.09_s1.0_maxnew1024/generated_Rachmaninoff.xml written
+-- done in 0.15 secs
+-- decoded from utf-8
+**misplaced symbol: Y
+gfee|cannotbe!fermata!ga/g/f|eedc|C/D/EFY/48!fermata!A/4G/| ABc/B/A|!fermata!Gcd
+----------------------------------------^
+**misplaced symbol: /
+fee|cannotbe!fermata!ga/g/f|eedc|C/D/EFY/48!fermata!A/4G/| ABc/B/A|!fermata!Gcdc
+----------------------------------------^
+**misplaced symbol: 4
+ee|cannotbe!fermata!ga/g/f|eedc|C/D/EFY/48!fermata!A/4G/| ABc/B/A|!fermata!Gcdc|
+----------------------------------------^
+**misplaced symbol: 8
+e|cannotbe!fermata!ga/g/f|eedc|C/D/EFY/48!fermata!A/4G/| ABc/B/A|!fermata!Gcdc|B
+----------------------------------------^
+**misplaced symbol: Y
+ata!D2|E2D2EFG2|G2D2CEF2| FDB,E!fermata!Y4G,2|C2C2D2D2|!fermata!C2E2D2D2|G,2C2!f
+----------------------------------------^
+**misplaced symbol: 4
+ta!D2|E2D2EFG2|G2D2CEF2| FDB,E!fermata!Y4G,2|C2C2D2D2|!fermata!C2E2D2D2|G,2C2!fe
+----------------------------------------^
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['s']
+-- unhandled note decorations: ['n', 'n', 'o', 't']
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Rachmaninoff/steer_by_Beethoven/L20_a0.12_s1.0_maxnew1024/generated_Rachmaninoff.xml written
+-- done in 0.15 secs
+-- decoded from utf-8
+**misplaced symbol: Y
+gfee|cannotbe!fermata!ga/g/f|eedc|C/D/EFY/48\_B/48A/48| !fermata!G2zg|agfe/d/|c/
+----------------------------------------^
+**misplaced symbol: /
+fee|cannotbe!fermata!ga/g/f|eedc|C/D/EFY/48\_B/48A/48| !fermata!G2zg|agfe/d/|c/d
+----------------------------------------^
+**misplaced symbol: 4
+ee|cannotbe!fermata!ga/g/f|eedc|C/D/EFY/48\_B/48A/48| !fermata!G2zg|agfe/d/|c/d/
+----------------------------------------^
+**misplaced symbol: 8
+e|cannotbe!fermata!ga/g/f|eedc|C/D/EFY/48\_B/48A/48| !fermata!G2zg|agfe/d/|c/d/e
+----------------------------------------^
+**misplaced symbol: \
+|cannotbe!fermata!ga/g/f|eedc|C/D/EFY/48\_B/48A/48| !fermata!G2zg|agfe/d/|c/d/ed
+----------------------------------------^
+**misplaced symbol: Y
+gfee|cannotbe!fermata!ga/g/f|eedc|C/D/EFY/48\_B/48A/48|!fermata!G2zg| agfe/d/|c/
+----------------------------------------^
+**misplaced symbol: /
+fee|cannotbe!fermata!ga/g/f|eedc|C/D/EFY/48\_B/48A/48|!fermata!G2zg| agfe/d/|c/d
+----------------------------------------^
+**misplaced symbol: 4
+ee|cannotbe!fermata!ga/g/f|eedc|C/D/EFY/48\_B/48A/48|!fermata!G2zg| agfe/d/|c/d/
+----------------------------------------^
+**misplaced symbol: 8
+e|cannotbe!fermata!ga/g/f|eedc|C/D/EFY/48\_B/48A/48|!fermata!G2zg| agfe/d/|c/d/e
+----------------------------------------^
+**misplaced symbol: \
+|cannotbe!fermata!ga/g/f|eedc|C/D/EFY/48\_B/48A/48|!fermata!G2zg| agfe/d/|c/d/ed
+----------------------------------------^
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['s']
+-- unhandled note decorations: ['n', 'n', 'o', 't']
+-- duration too small: rounded to 1/64
+-- duration too small: rounded to 1/64
+-- unhandled note decorations: ['s']
+-- unhandled note decorations: ['n', 'n', 'o', 't']
+-- duration too small: rounded to 1/64
+-- duration too small: rounded to 1/64
+-- skipped I-field: empty voice
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Rachmaninoff/steer_by_Chopin/L20_a0.0_s1.0_maxnew1024/generated_Rachmaninoff.xml written
+-- done in 0.16 secs
+-- decoded from utf-8
+-- skipped header: (field X,1)
+-- skipped I-field: empty voice
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Rachmaninoff/steer_by_Chopin/L20_a0.03_s1.0_maxnew1024/generated_Rachmaninoff.xml written
+-- done in 0.17 secs
+-- decoded from utf-8
+-- skipped header: (field X,1)
+-- skipped I-field: empty voice
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Rachmaninoff/steer_by_Chopin/L20_a0.06_s1.0_maxnew1024/generated_Rachmaninoff.xml written
+-- done in 0.15 secs
+-- decoded from utf-8
+**misplaced symbol: Y
+gfee|cannotbe!fermata!ga/g/f|eedc|C/D/EFY/4A/4B/4c/4| !fermata!A3z|] 
+----------------------------------------^
+**misplaced symbol: /
+fee|cannotbe!fermata!ga/g/f|eedc|C/D/EFY/4A/4B/4c/4| !fermata!A3z|] 
+----------------------------------------^
+**misplaced symbol: 4
+ee|cannotbe!fermata!ga/g/f|eedc|C/D/EFY/4A/4B/4c/4| !fermata!A3z|] 
+----------------------------------------^
+**misplaced symbol: 2
+[V:3][V:3] z6ED|C2DCB,2CD|EFGTI2A,B,|!fermata!C2C2CDEC|!fermata!F,2C2CDEC| !fermata!A,2D2CD2A|!fermata!B2D2C2CD|EDC2D2G,2|CDEFGAB,E|DCB,2CEDC| A,2B,2C2D2|!fermata!^C6z2|] 
+-------------------------------^
+**misplaced symbol: ,
+"C,B,,"Gsus4"G,,2|"C"C,_B,,"C"C,D,"Em"EP,"G/B"B,,E,| "G"G,A,"G/B"B,G,"Am7/C"CD"G
+----------------------------------------^
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['s']
+-- unhandled note decorations: ['n', 'n', 'o', 't']
+-- unhandled note decorations: ['I']
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Rachmaninoff/steer_by_Chopin/L20_a0.09_s1.0_maxnew1024/generated_Rachmaninoff.xml written
+-- done in 0.15 secs
+-- decoded from utf-8
+**misplaced symbol: @
+2ED|CDE3D^CD|E3DD2E2|E2E>D=C2G2|E3DD2C2|@AB?AG2G2|] 
+----------------------------------------^
+**misplaced symbol: ?
+|CDE3D^CD|E3DD2E2|E2E>D=C2G2|E3DD2C2|@AB?AG2G2|] 
+----------------------------------------^
+-- skipped header: (field X,1)
+-- skipped I-field: empty voice
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Rachmaninoff/steer_by_Chopin/L20_a0.12_s1.0_maxnew1024/generated_Rachmaninoff.xml written
+-- done in 0.16 secs
+-- decoded from utf-8
+-- skipped header: (field X,1)
+-- skipped I-field: empty voice
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Rachmaninoff/steer_by_Rachmaninoff/L20_a0.0_s1.0_maxnew1024/generated_Rachmaninoff.xml written
+-- done in 0.15 secs
+-- decoded from utf-8
+-- skipped header: (field X,1)
+-- skipped I-field: empty voice
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Rachmaninoff/steer_by_Rachmaninoff/L20_a0.03_s1.0_maxnew1024/generated_Rachmaninoff.xml written
+-- done in 0.15 secs
+-- decoded from utf-8
+**misplaced symbol: ,
+z6G2|G^FE2D2G=F|E2E2D4|C2G3C/B,/C2|C2B,2,G,2C2|CDE2D2^C2| D2G2!fermata!^F4|D2G2=
+----------------------------------------^
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['i', 'n']
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Rachmaninoff/steer_by_Rachmaninoff/L20_a0.06_s1.0_maxnew1024/generated_Rachmaninoff.xml written
+-- done in 0.15 secs
+-- decoded from utf-8
+**misplaced symbol: 2
+ata!G2G2c2c2|_BAFDE2E2|E2DE!fermata!^C2N2| A,D2C!fermata!B,2D2|CFECA,DGF|!fermat
+----------------------------------------^
+**misplaced symbol: 2
+[V:3][V:3] z6E2|E2DCK2D2|CB,A,2G,2G,2|!fermata!G,4D2E2|^F2D2D2!fermata!A,2| !fermata!C2C_B,A,=CF2|E2F2EDC2
+---------------------^
+-- skipped header: (field X,1)
+-- unhandled note decorations: ['N']
+-- unhandled note decorations: ['K']
+-- skipped I-field: empty voice
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Rachmaninoff/steer_by_Rachmaninoff/L20_a0.09_s1.0_maxnew1024/generated_Rachmaninoff.xml written
+-- done in 0.15 secs
+-- decoded from utf-8
+**misplaced symbol: 2
+A7/2G/G2|GFE2FED2| !fermata!^C6=C2|DEF2L2G2|!fermata!G2G2G3^F|E^FG2G=FE2| !ferma
+----------------------------------------^
+**misplaced symbol: ?
+ta!D2C2G,2A,B,|C2C2F2E2|F2E2D2CG,|G,2>F,?C!fermata!G,2z2|] 
+----------------------------------------^
+**misplaced symbol: "
+C"CB,"Am"A,,2|"Esus4"E,2"F"F,2"Csus4"C,D"C/
+----------------------------------------^
+**misplaced symbol: "
+C"CB,"Am"A,,2|"Esus4"E,2"F"F,2"Csus4"C,D"C/
+----------------------------------------^
+-- skipped header: (field X,1)
+/deepfreeze/xunyijiang/projects/composerito/results/chatmusician_coef_analysis/2025-10-03_22-55-22/composer=Rachmaninoff/steer_by_Rachmaninoff/L20_a0.12_s1.0_maxnew1024/generated_Rachmaninoff.xml written
+-- done in 0.15 secs
+Model loaded on device: cuda:0
+Loaded steering vector for Bach
+Loaded steering vector for Mozart
+Loaded steering vector for Beethoven
+Loaded steering vector for Chopin
+Loaded steering vector for Rachmaninoff
+Loaded 2 prompts from composerito/utils/prompts/ChatMusicianPrompt_part2.txt
+
+=== Prompt → target composer: Mozart ===
+  Steering by Bach  alpha=0.0
+    ✓ Generation Success
+  Steering by Bach  alpha=0.03
+    ✓ Generation Success
+  Steering by Bach  alpha=0.06
+    ✓ Generation Success
+  Steering by Bach  alpha=0.09
+    ✓ Generation Success
+  Steering by Bach  alpha=0.12
+    ✓ Generation Success
+  Steering by Mozart  alpha=0.0
+    ✓ Generation Success
+  Steering by Mozart  alpha=0.03
+    ✓ Generation Success
+  Steering by Mozart  alpha=0.06
+    ✓ Generation Success
+  Steering by Mozart  alpha=0.09
+    ✓ Generation Success
+  Steering by Mozart  alpha=0.12
+    ✓ Generation Success
+  Steering by Beethoven  alpha=0.0
+    ✓ Generation Success
+  Steering by Beethoven  alpha=0.03
+    ✓ Generation Success
+  Steering by Beethoven  alpha=0.06
+    ✓ Generation Success
+  Steering by Beethoven  alpha=0.09
+    ✓ Generation Success
+  Steering by Beethoven  alpha=0.12
+    ✓ Generation Success
+  Steering by Chopin  alpha=0.0
+    ✓ Generation Success
+  Steering by Chopin  alpha=0.03
+    ✓ Generation Success
+  Steering by Chopin  alpha=0.06
+    ✓ Generation Success
+  Steering by Chopin  alpha=0.09
+    ✓ Generation Success
+  Steering by Chopin  alpha=0.12
+    ✓ Generation Success
+  Steering by Rachmaninoff  alpha=0.0
+    ✓ Generation Success
+  Steering by Rachmaninoff  alpha=0.03
+    ✓ Generation Success
+  Steering by Rachmaninoff  alpha=0.06
+    ✓ Generation Success
+  Steering by Rachmaninoff  alpha=0.09
+    ✓ Generation Success
+  Steering by Rachmaninoff  alpha=0.12
+    ✓ Generation Success
+
+=== Prompt → target composer: Rachmaninoff ===
+  Steering by Bach  alpha=0.0
+    ✓ Generation Success
+  Steering by Bach  alpha=0.03
+    ✓ Generation Success
+  Steering by Bach  alpha=0.06
+    ✓ Generation Success
+  Steering by Bach  alpha=0.09
+    ✓ Generation Success
+  Steering by Bach  alpha=0.12
+    ✓ Generation Success
+  Steering by Mozart  alpha=0.0
+    ✓ Generation Success
+  Steering by Mozart  alpha=0.03
+    ✓ Generation Success
+  Steering by Mozart  alpha=0.06
+    ✓ Generation Success
+  Steering by Mozart  alpha=0.09
+    ✓ Generation Success
+  Steering by Mozart  alpha=0.12
+    ✓ Generation Success
+  Steering by Beethoven  alpha=0.0
+    ✓ Generation Success
+  Steering by Beethoven  alpha=0.03
+    ✓ Generation Success
+  Steering by Beethoven  alpha=0.06
+    ✓ Generation Success
+  Steering by Beethoven  alpha=0.09
+    ✓ Generation Success
+  Steering by Beethoven  alpha=0.12
+    ✓ Generation Success
+  Steering by Chopin  alpha=0.0
+    ✓ Generation Success
+  Steering by Chopin  alpha=0.03
+    ✓ Generation Success
+  Steering by Chopin  alpha=0.06
+    ✓ Generation Success
+  Steering by Chopin  alpha=0.09
+    ✓ Generation Success
+  Steering by Chopin  alpha=0.12
+    ✓ Generation Success
+  Steering by Rachmaninoff  alpha=0.0
+    ✓ Generation Success
+  Steering by Rachmaninoff  alpha=0.03
+    ✓ Generation Success
+  Steering by Rachmaninoff  alpha=0.06
+    ✓ Generation Success
+  Steering by Rachmaninoff  alpha=0.09
+    ✓ Generation Success
+  Steering by Rachmaninoff  alpha=0.12
+    ✓ Generation Success
+
+[Done] All steering experiments finished.

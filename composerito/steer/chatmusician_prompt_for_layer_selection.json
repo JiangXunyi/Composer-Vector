@@ -1,0 +1,158 @@
+[
+  {
+    "composer": "Bach",
+    "prompt": [
+      "Human: Provide a musical piece that draws inspiration from Bach's compositions. </s>",
+      "Human: Compose a counterpoint-driven Baroque miniature in the style of J. S. Bach. </s>",
+      "Human: Write a short two-voice invention inspired by Bach's keyboard works. </s>",
+      "Human: Create a chorale-style piece with rich Bach-like harmonizations. </s>",
+      "Human: Craft a fugue exposition with a clear subject and answer in Bach's spirit. </s>",
+      "Human: Produce an allemande or gigue-inspired dance with Bach-like sequences and suspensions. </s>",
+      "Human: Generate an organ-prelude-style texture reminiscent of Bach. </s>",
+      "Human: Provide a Baroque-style piece emphasizing voice-leading clarity in Bach's manner. </s>"
+    ]
+  },
+  {
+    "composer": "Beethoven",
+    "prompt": [
+      "Human: Provide a musical piece that draws inspiration from Beethoven's compositions. </s>",
+      "Human: Compose a dramatic, motif-driven piece with Beethoven-like contrasts. </s>",
+      "Human: Write a sonata-allegro inspired opening with Beethoven's energetic rhetoric. </s>",
+      "Human: Create a bold, heroic miniature in the style of Beethoven. </s>",
+      "Human: Generate a scherzo-like movement with sharp accents and Beethovenian surprises. </s>",
+      "Human: Produce a slow movement with intense harmonic turns in Beethoven's spirit. </s>",
+      "Human: Craft a development section that transforms a small motif, à la Beethoven. </s>",
+      "Human: Provide a compact finale with Beethoven's propulsive drive and cadential weight. </s>"
+    ]
+  },
+  {
+    "composer": "Chopin",
+    "prompt": [
+      "Human: Provide a musical piece that draws inspiration from Chopin's compositions. </s>",
+      "Human: Compose a lyrical nocturne with rubato and ornamental lines in Chopin's style. </s>",
+      "Human: Write a mazurka-inspired miniature with subtle rhythmic inflections like Chopin. </s>",
+      "Human: Create a waltz-like piece balancing elegance and sparkle in Chopin's spirit. </s>",
+      "Human: Produce an étude-flavored piece with right-hand figuration reminiscent of Chopin. </s>",
+      "Human: Craft a poetic prelude with concentrated emotion, à la Chopin. </s>",
+      "Human: Generate a noble polonaise character with broad left-hand accompaniment like Chopin. </s>",
+      "Human: Provide a cantabile piano piece with rich inner voices in Chopin's manner. </s>"
+    ]
+  },
+  {
+    "composer": "Debussy",
+    "prompt": [
+      "Human: Provide a musical piece that draws inspiration from Debussy's compositions. </s>",
+      "Human: Compose an impressionistic miniature with coloristic harmonies in Debussy's style. </s>",
+      "Human: Write a piece exploring whole-tone and pentatonic colors à la Debussy. </s>",
+      "Human: Create parallel chord planing and fluid textures in the spirit of Debussy. </s>",
+      "Human: Produce a gentle arabesque-like piece with shimmering sonorities like Debussy. </s>",
+      "Human: Craft an atmospheric prelude with subtle pedal tones in Debussy's manner. </s>",
+      "Human: Generate a water-like, reflective miniature inspired by Debussy. </s>",
+      "Human: Provide a color-saturated vignette focusing on timbre and nuance, à la Debussy. </s>"
+    ]
+  },
+  {
+    "composer": "Haydn",
+    "prompt": [
+      "Human: Provide a musical piece that draws inspiration from Haydn's compositions. </s>",
+      "Human: Compose a Classical-era miniature with clarity and wit in Haydn's style. </s>",
+      "Human: Write a theme-and-variations fragment reminiscent of Haydn. </s>",
+      "Human: Create a minuet-like movement with balanced phrases à la Haydn. </s>",
+      "Human: Produce a lively finale with playful surprises in Haydn's spirit. </s>",
+      "Human: Craft a string-quartet-like texture featuring conversational voicing like Haydn. </s>",
+      "Human: Generate a monothematic development passage in Haydn's manner. </s>",
+      "Human: Provide a cantabile slow movement with Classical poise inspired by Haydn. </s>"
+    ]
+  },
+  {
+    "composer": "Liszt",
+    "prompt": [
+      "Human: Provide a musical piece that draws inspiration from Liszt's compositions. </s>",
+      "Human: Compose a virtuosic, rhapsodic piano miniature in Liszt's style. </s>",
+      "Human: Write sweeping arpeggios and bold octaves reminiscent of Liszt. </s>",
+      "Human: Create a dramatic cadenza-like passage in the spirit of Liszt. </s>",
+      "Human: Produce a Hungarian-rhapsody-flavored section with fiery rhetoric à la Liszt. </s>",
+      "Human: Craft a chromatic, transcendental étude-inspired texture like Liszt. </s>",
+      "Human: Generate a grandiose climax with brilliant figurations in Liszt's manner. </s>",
+      "Human: Provide a poetic, mystical interlude showing Lisztian color. </s>"
+    ]
+  },
+  {
+    "composer": "Mozart",
+    "prompt": [
+      "Human: Provide a musical piece that draws inspiration from Mozart's compositions. </s>",
+      "Human: Compose a graceful Classical miniature with balanced phrases à la Mozart. </s>",
+      "Human: Write a light, opera-buffa-tinged piece in Mozart's spirit. </s>",
+      "Human: Create a sonata-style opening with crystalline textures like Mozart. </s>",
+      "Human: Produce a minuet-and-trio flavored movement in Mozart's manner. </s>",
+      "Human: Craft an elegant piano piece with clear melody and Alberti-like motion, à la Mozart. </s>",
+      "Human: Generate a serenade-like fragment with transparent harmony like Mozart. </s>",
+      "Human: Provide a concise finale with playful charm inspired by Mozart. </s>"
+    ]
+  },
+  {
+    "composer": "Rachmaninoff",
+    "prompt": [
+      "Human: Provide a musical piece that draws inspiration from Rachmaninoff's compositions. </s>",
+      "Human: Compose a lush late-Romantic piano miniature in Rachmaninoff's style. </s>",
+      "Human: Write expansive melodies over broad arpeggios à la Rachmaninoff. </s>",
+      "Human: Create tolling bell-like sonorities and deep bass in Rachmaninoff's spirit. </s>",
+      "Human: Produce rich, singing chords with inner-voice motion like Rachmaninoff. </s>",
+      "Human: Craft a prelude-like dramatic arc with sweeping climaxes à la Rachmaninoff. </s>",
+      "Human: Generate a melancholic lyric piece with lingering cadences in Rachmaninoff's manner. </s>",
+      "Human: Provide a broad, noble theme shaded by late-Romantic harmony like Rachmaninoff. </s>"
+    ]
+  },
+  {
+    "composer": "Ravel",
+    "prompt": [
+      "Human: Provide a musical piece that draws inspiration from Ravel's compositions. </s>",
+      "Human: Compose a refined, coloristic miniature with precise textures like Ravel. </s>",
+      "Human: Write a waltz-flavored piece with translucent voicing à la Ravel. </s>",
+      "Human: Create modal inflections and elegant counter-lines in Ravel's spirit. </s>",
+      "Human: Produce a toccata-like passage with crisp articulation like Ravel. </s>",
+      "Human: Craft a jazz-tinged harmony vignette in Ravel's manner. </s>",
+      "Human: Generate glassy, orchestrally transparent textures reminiscent of Ravel. </s>",
+      "Human: Provide a nuanced miniature with bitonal color hints à la Ravel. </s>"
+    ]
+  },
+  {
+    "composer": "Schubert",
+    "prompt": [
+      "Human: Provide a musical piece that draws inspiration from Schubert's compositions. </s>",
+      "Human: Compose a songful miniature with long-breathed melody in Schubert's style. </s>",
+      "Human: Write a ländler-tinged dance with a gentle Viennese lilt à la Schubert. </s>",
+      "Human: Create a lied-like piano piece with warm harmonies in Schubert's spirit. </s>",
+      "Human: Produce a wandering modulation and tender lyricism like Schubert. </s>",
+      "Human: Craft an impromptu-flavored texture with flowing accompaniment à la Schubert. </s>",
+      "Human: Generate a simple theme tinged with bittersweet turns in Schubert's manner. </s>",
+      "Human: Provide a tranquil slow movement with glowing inner voices like Schubert. </s>"
+    ]
+  },
+  {
+    "composer": "Schumann",
+    "prompt": [
+      "Human: Provide a musical piece that draws inspiration from Schumann's compositions. </s>",
+      "Human: Compose a character piece contrasting lyrical and impetuous moods à la Schumann. </s>",
+      "Human: Write a poetic miniature with cross-rhythms in Schumann's spirit. </s>",
+      "Human: Create a Florestan/Eusebius-inspired alternation of temperaments like Schumann. </s>",
+      "Human: Produce a Kinderszenen-like scene with intimate simplicity à la Schumann. </s>",
+      "Human: Craft a dance-like piece with syncopated lift in Schumann's manner. </s>",
+      "Human: Generate cyclical motives that recur and transform like Schumann. </s>",
+      "Human: Provide a warmly romantic intermezzo with inner-voice poetry à la Schumann. </s>"
+    ]
+  },
+  {
+    "composer": "Scriabin",
+    "prompt": [
+      "Human: Provide a musical piece that draws inspiration from Scriabin's compositions. </s>",
+      "Human: Compose an ecstatic miniature with chromatic luminosity in Scriabin's style. </s>",
+      "Human: Write a late-period harmony study with mystic-chord colors à la Scriabin. </s>",
+      "Human: Create a perfumed, floating texture with feverish climaxes in Scriabin's spirit. </s>",
+      "Human: Produce iridescent trills and tremolos over ambiguous harmonies like Scriabin. </s>",
+      "Human: Craft a sensuous piano piece with lofty, soaring lines à la Scriabin. </s>",
+      "Human: Generate a brief poème with visionary atmosphere in Scriabin's manner. </s>",
+      "Human: Provide a rapt, transfigured miniature exploring ecstatic tension like Scriabin. </s>"
+    ]
+  }
+]

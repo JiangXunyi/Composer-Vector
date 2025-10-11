@@ -25,7 +25,7 @@ from composerito.models.M3 import *
 from transformers import BertConfig, GPT2Config
 
 
-def load_m3_model(device: Optional[torch.device] = None):
+def load_model(device: Optional[torch.device] = None, model_path: str = M3_WEIGHTS_PATH):
     """Load M3 model and patchilizer"""
     if device is None:
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -58,10 +58,11 @@ def load_m3_model(device: Optional[torch.device] = None):
     print(f"Total parameters: {sum(p.numel() for p in model.parameters()):,}")
     
     # Load weights
-    if not os.path.exists(M3_WEIGHTS_PATH):
-        raise FileNotFoundError(f"M3 weights not found at {M3_WEIGHTS_PATH}")
-    
-    checkpoint = torch.load(M3_WEIGHTS_PATH, map_location='cpu')
+    if not os.path.exists(model_path):
+        raise FileNotFoundError(f"M3 weights not found at {model_path}")
+
+    checkpoint = torch.load(model_path, map_location='cpu')
+    print(f"Loaded weights from {model_path}")
     if isinstance(checkpoint, dict) and 'model' in checkpoint:
         state_dict = checkpoint['model']
         print(f"Loaded checkpoint from epoch {checkpoint.get('epoch', '?')}")
@@ -144,7 +145,7 @@ def extract_m3_embedding(model, patchilizer, device, abc_text: str) -> Optional[
         return None
 
 
-def find_abc_files(run_dir: str):
+def find_abc_files(run_dir: str, use_c2=False) -> list:
     """Find all ABC files in the run directory with structured paths"""
     # Try multiple patterns to find ABC files
     patterns = [
@@ -226,8 +227,11 @@ def find_abc_files(run_dir: str):
         if all([composer_part, instrumental_part, steer_part, coef_part]):
             # Output .pth file in the same directory as the .abc file
             abc_dir = os.path.dirname(abc_file)
-            output_name = f"m3_composer={composer_part}_instrumental_{instrumental_part}_steer_by_{steer_part}_{coef_part}.pth"
-            
+            if use_c2:
+                output_name = f"c2_composer={composer_part}_instrumental_{instrumental_part}_steer_by_{steer_part}_{coef_part}.pth"
+            else:
+                output_name = f"m3_composer={composer_part}_instrumental_{instrumental_part}_steer_by_{steer_part}_{coef_part}.pth"
+
             file_info.append({
                 'path': abc_file,
                 'composer': composer_part,
@@ -249,6 +253,7 @@ def main():
     parser.add_argument("--run_dir", required=True, help="Run directory containing ABC files")
     parser.add_argument("--device", default="auto", choices=["auto", "cpu", "cuda"])
     parser.add_argument("--batch_size", type=int, default=1, help="Processing batch size")
+    parser.add_argument("--c2", default=False, action='store_true', help="Use C2 model variant")
     args = parser.parse_args()
     
     # Setup device
@@ -258,8 +263,12 @@ def main():
         device = torch.device(args.device)
     
     # Load model
-    model, patchilizer, device = load_m3_model(device)
-    
+    if args.c2:
+        print("Using C2 model variant")
+        model, patchilizer, device = load_model(device, model_path=C2_WEIGHTS_PATH)
+    else:
+        model, patchilizer, device = load_model(device, model_path=M3_WEIGHTS_PATH)
+
     # Find ABC files
     file_info = find_abc_files(args.run_dir)
     if not file_info:

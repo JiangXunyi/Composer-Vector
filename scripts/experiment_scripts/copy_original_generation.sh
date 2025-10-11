@@ -25,7 +25,7 @@ shift || true
 
 FORCE=0
 DRYRUN=0
-SRC_NAME="Mozart"
+SRC_NAME="Bach"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in

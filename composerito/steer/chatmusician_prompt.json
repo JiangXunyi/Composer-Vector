@@ -1,14 +1,14 @@
 [
-  { "composer": "Bach", "prompt": ["Human: Provide a musical piece that draws inspiration from Bach’s compositions. </s> Assistant:"] },
-  { "composer": "Beethoven", "prompt": ["Human: Provide a musical piece that draws inspiration from Beethoven’s compositions. </s> Assistant:"] },
-  { "composer": "Chopin", "prompt": ["Human: Provide a musical piece that draws inspiration from Chopin’s compositions. </s> Assistant:"] },
-  { "composer": "Debussy", "prompt": ["Human: Provide a musical piece that draws inspiration from Debussy’s compositions. </s> Assistant:"] },
-  { "composer": "Haydn", "prompt": ["Human: Provide a musical piece that draws inspiration from Haydn’s compositions. </s> Assistant:"] },
-  { "composer": "Liszt", "prompt": ["Human: Provide a musical piece that draws inspiration from Liszt’s compositions. </s> Assistant:"] },
-  { "composer": "Mozart", "prompt": ["Human: Provide a musical piece that draws inspiration from Mozart’s compositions. </s> Assistant:"] },
-  { "composer": "Rachmaninoff", "prompt": ["Human: Provide a musical piece that draws inspiration from Rachmaninoff’s compositions. </s> Assistant:"] },
-  { "composer": "Ravel", "prompt": ["Human: Provide a musical piece that draws inspiration from Ravel’s compositions. </s> Assistant:"] },
-  { "composer": "Schubert", "prompt": ["Human: Provide a musical piece that draws inspiration from Schubert’s compositions. </s> Assistant:"] },
-  { "composer": "Schumann", "prompt": ["Human: Provide a musical piece that draws inspiration from Schumann’s compositions. </s> Assistant:"] },
-  { "composer": "Scriabin", "prompt": ["Human: Provide a musical piece that draws inspiration from Scriabin’s compositions. </s> Assistant:"] }
+  { "composer": "Bach", "prompt": ["Human: Provide a musical piece that draws inspiration from Bach’s compositions. </s>"] },
+  { "composer": "Beethoven", "prompt": ["Human: Provide a musical piece that draws inspiration from Beethoven’s compositions. </s>"] },
+  { "composer": "Chopin", "prompt": ["Human: Provide a musical piece that draws inspiration from Chopin’s compositions. </s>"] },
+  { "composer": "Debussy", "prompt": ["Human: Provide a musical piece that draws inspiration from Debussy’s compositions. </s>"] },
+  { "composer": "Haydn", "prompt": ["Human: Provide a musical piece that draws inspiration from Haydn’s compositions. </s>"] },
+  { "composer": "Liszt", "prompt": ["Human: Provide a musical piece that draws inspiration from Liszt’s compositions. </s>"] },
+  { "composer": "Mozart", "prompt": ["Human: Provide a musical piece that draws inspiration from Mozart’s compositions. </s>"] },
+  { "composer": "Rachmaninoff", "prompt": ["Human: Provide a musical piece that draws inspiration from Rachmaninoff’s compositions. </s>"] },
+  { "composer": "Ravel", "prompt": ["Human: Provide a musical piece that draws inspiration from Ravel’s compositions. </s>"] },
+  { "composer": "Schubert", "prompt": ["Human: Provide a musical piece that draws inspiration from Schubert’s compositions. </s>"] },
+  { "composer": "Schumann", "prompt": ["Human: Provide a musical piece that draws inspiration from Schumann’s compositions. </s>"] },
+  { "composer": "Scriabin", "prompt": ["Human: Provide a musical piece that draws inspiration from Scriabin’s compositions. </s>"] }
 ]

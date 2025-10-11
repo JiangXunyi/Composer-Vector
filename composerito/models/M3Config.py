@@ -24,9 +24,12 @@ M3_DETERMINISTIC = True  # Ensures deterministic results with random seeds
 M3_WANDB_LOG = True  # Enable logging to Weights and Biases
 M3_LOAD_CKPT = True  # Load model weights from a checkpoint if available
 
+C2_WEIGHTS_PATH = (
+    "/deepfreeze/xunyijiang/models/Clamp/Clamp3/C2/weights_clamp3_c2_h_size_768_t_model_FacebookAI_xlm-roberta-base_t_length_128_a_size_768_a_layers_12_a_length_128_s_size_768_s_layers_12_p_size_64_p_length_512.pth"
+)  # Path to store the model weights
 M3_WEIGHTS_PATH = (
     "/deepfreeze/xunyijiang/models/Clamp/Clamp3/M3/weights_m3_p_size_64_p_length_512_t_layers_3_p_layers_12_h_size_768_lr_0.0001_batch_16_mask_0.45.pth"
-)  # Path to store the model weights
+)
 M3_LOGS_PATH = M3_WEIGHTS_PATH.replace("weights", "logs").replace("pth", "txt")  # Path to save training logs
 
 # -------------------- Configuration for CLaMP3 Training ----------------
@@ -34,7 +37,7 @@ CLAMP3_TRAIN_JSONL = "<YOUR_TRAINING_JSONL_FILE>"  # Path to the JSONL file with
 CLAMP3_EVAL_JSONL = "<YOUR_EVALUATION_JSONL_FILE>"  # Path to the JSONL file with evaluation data for CLaMP3 (optional)
 
 CLAMP3_HIDDEN_SIZE = 768  # Size of the hidden layer
-TEXT_MODEL_NAME = "FacebookAI/xlm-roberta-base"  # Name of the pre-trained text model
+TEXT_MODEL_NAME = "/deepfreeze/xunyijiang/models/FacebookAI/xlm-roberta-base"  # Name of the pre-trained text model
 MAX_TEXT_LENGTH = 128  # Maximum allowed length for text input
 
 AUDIO_HIDDEN_SIZE = 768  # Size of the hidden layer for audio features

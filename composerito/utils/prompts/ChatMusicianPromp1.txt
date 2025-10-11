@@ -1,0 +1,6 @@
+Human: Provide a musical piece that draws inspiration from Bach's compositions. </s>
+Human: Provide a musical piece that draws inspiration from Beethoven's compositions. </s>
+Human: Provide a musical piece that draws inspiration from Chopin's compositions. </s>
+Human: Provide a musical piece that draws inspiration from Debussy's compositions. </s> 
+Human: Provide a musical piece that draws inspiration from Haydn's compositions. </s>
+Human: Provide a musical piece that draws inspiration from Liszt's compositions. </s>
