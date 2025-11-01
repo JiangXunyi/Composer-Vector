@@ -137,25 +137,32 @@ def get_steering_vector_from_embeddings(
     else:
         layer = f"layer{layer}"
 
-    # get composer
-    composer_map = layers.get(layer, {}).get(composer, {})
-    if not composer_map:
-        raise ValueError(f"No composer data found for '{composer}' in layer '{layer}'.")
+    # get composer data
+    layer_data = layers.get(layer, {})
+    if composer not in layer_data:
+        available_composers = list(layer_data.keys())
+        raise ValueError(f"No composer data found for '{composer}' in layer '{layer}'. Available: {available_composers}")
 
-    piece_map: Dict[str, torch.Tensor] = composer_map
-    if not piece_map:
-        raise ValueError(f"No pieces recorded for composer '{composer}' in '{layer}'.")
-
-    # if use_mean:
-    vecs = [t.detach().cpu().float().view(-1) for t in piece_map.values()]
-    v = torch.stack(vecs, 0).mean(0)
-    # return v.to(device)
-
-    # if piece:
-    #     return piece_map[piece].detach().cpu().float().view(-1)
-
-    # v = piece_map[piece].detach().cpu().float().view(-1)
-    # v = composer_map
+    composer_data = layer_data[composer]
+    
+    # Handle different data structures
+    if isinstance(composer_data, torch.Tensor):
+        # Direct tensor - this is the mean embedding for the composer
+        v = composer_data.detach().cpu().float().view(-1)
+    elif isinstance(composer_data, dict):
+        # Dictionary of pieces - need to compute mean or select specific piece
+        if piece is not None and piece in composer_data:
+            # Use specific piece
+            v = composer_data[piece].detach().cpu().float().view(-1)
+        else:
+            # Use mean of all pieces for this composer
+            vecs = [t.detach().cpu().float().view(-1) for t in composer_data.values()]
+            if len(vecs) == 0:
+                raise ValueError(f"No valid tensors found for composer '{composer}' in layer '{layer}'.")
+            v = torch.stack(vecs, 0).mean(0)
+    else:
+        raise ValueError(f"Unexpected data type for composer '{composer}' in layer '{layer}': {type(composer_data)}")
+    
     return v.to(device)
 
 # ================================================
@@ -197,12 +204,13 @@ def prompt_lines_from_triplet(era: str, composer: str, genre: str) -> List[str]:
     """Convert to NotaGen metadata prompt lines (each starts with %)."""
     return [f"%{era}\n", f"%{composer}\n", f"%{genre}\n", "%end\n"]
 
-def _make_dirs(output_root: str, run_ts: str, prompt_composer: str, steer_composer: str, coeff: float, genre: str) -> str:
+def _make_dirs(output_root: str, run_ts: str, prompt_composer: str, steer_composer: str, coeff: float, genre: str, sample_idx: int = 0) -> str:
     cdir = f"composer={prompt_composer}"
     idir = f"instrumental_{genre}"
     sdir = f"steer_by_{steer_composer.replace(' ', '_')}"
     kdir = f"{coeff:.3f}"
-    out_dir = os.path.join(output_root, run_ts, cdir, idir, sdir, kdir)
+    sample_dir = f"sample_{sample_idx:03d}" if sample_idx > 0 else "sample_000"
+    out_dir = os.path.join(output_root, run_ts, cdir, idir, sdir, kdir, sample_dir)
     os.makedirs(out_dir, exist_ok=True)
     return out_dir
 
@@ -339,12 +347,14 @@ def run_cross_composer_steering(
     consumers: Optional[List[str]] = None,
     seed: Optional[int] = None,
     use_text_embedding: bool = False,
-    abc_protected: bool = True
+    abc_protected: bool = True,
+    samples_per_group: int = 1
 ) -> None:
     """
     For each prompt (converted to %lines), generate music while steering with vectors from
     `steering_composers` at the given `strengths`, saving under:
-      <output_root>/<timestamp>/composer=<prompt_composer>/instrumental_<genre>/steer_by_<steer_composer>/<coefficient>/
+      <output_root>/<timestamp>/composer=<prompt_composer>/instrumental_<genre>/steer_by_<steer_composer>/<coefficient>/sample_<idx>/
+    Generates `samples_per_group` samples for each configuration.
     Saves both output.abc and output.xml.
     """
     run_ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
@@ -376,60 +386,70 @@ def run_cross_composer_steering(
                 continue
 
             for coeff in strengths:
-                out_dir = _make_dirs(output_root, run_ts, prompt_composer, steer_composer, coeff, genre)
+                for sample_idx in range(samples_per_group):
+                    print(f"Generating sample {sample_idx + 1}/{samples_per_group} for {prompt_composer} -> {steer_composer} (coeff={coeff})")
+                    
+                    out_dir = _make_dirs(output_root, run_ts, prompt_composer, steer_composer, coeff, genre, sample_idx)
 
-                gen_cfg = create_generation_config(
-                    composer=prompt_composer,
-                    seconds=seconds,
-                    steering_strength=float(coeff),
-                    steering_vector=steer_vec,
-                    consumers=["abc", "xml"] if consumers is None else consumers,
-                    seed=seed,
-                    abc_protected=abc_protected,
-                )
+                    # Use different seed for each sample to ensure variety
+                    current_seed = seed + sample_idx if seed is not None else None
 
-                # Create custom consumers that save directly in out_dir
-                abc_file = os.path.join(out_dir, f"generated_{prompt_composer}_{genre}")
-                xml_file = os.path.join(out_dir, f"generated_{prompt_composer}_{genre}.xml")
-                
-                consumer_objs = [
-                    CustomABCWriter(abc_file),
-                    CustomXMLConverter(xml_file),
-                ]
+                    gen_cfg = create_generation_config(
+                        composer=prompt_composer,
+                        seconds=seconds,
+                        steering_strength=float(coeff),
+                        steering_vector=steer_vec,
+                        consumers=["abc", "xml"] if consumers is None else consumers,
+                        seed=current_seed,
+                        abc_protected=abc_protected,
+                        use_cache=True  # 默认启用KV缓存
+                    )
 
-                # orchestrate
-                orch = GenerationOrchestrator(consumer_objs)
+                    # Create custom consumers that save directly in out_dir
+                    abc_file = os.path.join(out_dir, f"generated_{prompt_composer}_{genre}")
+                    xml_file = os.path.join(out_dir, f"generated_{prompt_composer}_{genre}.xml")
+                    
+                    consumer_objs = [
+                        CustomABCWriter(abc_file),
+                        CustomXMLConverter(xml_file),
+                    ]
 
-                try:
-                    input_patches_2d = _prompt_to_patches(lines)
-                    model = get_model()
-                    patchilizer = get_patchilizer()
-                    producer = create_producer(model, patchilizer, input_patches_2d, gen_cfg)
-                    orch.run_generation(producer, gen_cfg)
-                except Exception as e:
-                    print(f"[ERROR] Generation failed for '{prompt_composer}' steered by '{steer_composer}' "
-                          f"(coeff={coeff}): {e}")
-                    continue
+                    # orchestrate
+                    orch = GenerationOrchestrator(consumer_objs)
 
-                # Save config and metadata alongside outputs in out_dir
-                config_path = os.path.join(out_dir, "config.json")
-                cfg_to_save = dict(gen_cfg)
-                # no need to save steering vector
-                cfg_to_save.pop("steering_vector", None)
-                with open(config_path, "w", encoding="utf-8") as jf:
-                    json.dump(cfg_to_save, jf, ensure_ascii=False, indent=2)
+                    try:
+                        input_patches_2d = _prompt_to_patches(lines)
+                        model = get_model()
+                        patchilizer = get_patchilizer()
+                        producer = create_producer(model, patchilizer, input_patches_2d, gen_cfg)
+                        orch.run_generation(producer, gen_cfg)
+                        print(f"✓ Sample {sample_idx + 1} generated successfully")
+                    except Exception as e:
+                        print(f"[ERROR] Generation failed for sample {sample_idx + 1} '{prompt_composer}' steered by '{steer_composer}' "
+                              f"(coeff={coeff}): {e}")
+                        continue
 
-                meta_path = os.path.join(out_dir, "gen_meta.json")
-                with open(meta_path, "w", encoding="utf-8") as jf:
-                    json.dump({
-                        "run_ts": run_ts,
-                        "prompt": {"era": era, "composer": prompt_composer, "genre": genre},
-                        "steering": {"composer": steer_composer,
-                                     "layer": layer,
-                                     "use_mean": use_mean,
-                                     "coeff": float(coeff)},
-                        "embedding_file": embedding_path,
-                    }, jf, ensure_ascii=False, indent=2)
+                    # Save config and metadata alongside outputs in out_dir
+                    config_path = os.path.join(out_dir, "config.json")
+                    cfg_to_save = dict(gen_cfg)
+                    # no need to save steering vector
+                    cfg_to_save.pop("steering_vector", None)
+                    with open(config_path, "w", encoding="utf-8") as jf:
+                        json.dump(cfg_to_save, jf, ensure_ascii=False, indent=2)
+
+                    meta_path = os.path.join(out_dir, "gen_meta.json")
+                    with open(meta_path, "w", encoding="utf-8") as jf:
+                        json.dump({
+                            "run_ts": run_ts,
+                            "prompt": {"era": era, "composer": prompt_composer, "genre": genre},
+                            "steering": {"composer": steer_composer,
+                                         "layer": layer,
+                                         "use_mean": use_mean,
+                                         "coeff": float(coeff)},
+                            "embedding_file": embedding_path,
+                            "sample_index": sample_idx,
+                            "total_samples": samples_per_group,
+                        }, jf, ensure_ascii=False, indent=2)
 
 
 def extract_steering_vector(abc_file: str) -> torch.Tensor:
@@ -485,7 +505,8 @@ def create_generation_config(
     seed: Optional[int] = None,
     consumers: List[str] = None,
     abc_protected: bool = True,
-    max_new_patches: Optional[int] = 128
+    max_new_patches: Optional[int] = 128,
+    use_cache: bool = True
 ) -> Dict[str, Any]:
     """Create generation configuration dictionary."""
     if consumers is None:
@@ -504,7 +525,8 @@ def create_generation_config(
         "patch_size": PATCH_SIZE,
         "max_length": max_new_patches * PATCH_SIZE,
         "max_time": 20 * 60,  # 20 minutes max
-        "abc_protected": abc_protected
+        "abc_protected": abc_protected,
+        "use_cache": use_cache
     }
 
 
@@ -702,6 +724,8 @@ if __name__ == '__main__':
     parser.add_argument('--use-text-embedding', action='store_true', help="Use text embedding instead of activation embedding for steering vector")
     parser.add_argument('--abc-protected', action='store_true', help="Enable ABC protection during generation")
     parser.add_argument('--layer', type=int, default=None, help="Encoder layer index to use for steering vector (default: last layer)")
+    parser.add_argument('--use-cache', action='store_true', default=True, help="Use KV cache for faster generation (default: True)")
+    parser.add_argument('--samples-per-group', type=int, default=1, help="Number of samples to generate per configuration (default: 1)")
 
     args = parser.parse_args()
     
@@ -719,5 +743,6 @@ if __name__ == '__main__':
         seed=None,
         use_text_embedding=args.use_text_embedding,
         abc_protected=args.abc_protected,
-        layer=args.layer   
+        layer=args.layer,
+        samples_per_group=args.samples_per_group
     )

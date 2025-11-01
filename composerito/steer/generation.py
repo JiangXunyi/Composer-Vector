@@ -270,10 +270,10 @@ class GenerationOrchestrator:
                 consumer.on_end()
 
 
-def generate_with_steering(model, patches, steering_vector, steering_strength, top_k=0, top_p=1, temperature=1.0, device='cuda', use_norm = True):
+def generate_with_steering(model, patches, steering_vector, steering_strength, top_k=0, top_p=1, temperature=1.0, device='cuda', use_norm=True, use_cache=True):
     """
     Generate next patch with steering vector applied.
-    Based on the reference implementation.
+    Based on the reference implementation with KV cache support.
     """
     PATCH_SIZE = 16  # From config
     
@@ -286,9 +286,44 @@ def generate_with_steering(model, patches, steering_vector, steering_strength, t
 
     patches = patches.reshape(len(patches), -1, PATCH_SIZE)
     
-    # Get patch-level features
+    # Get patch-level features with optional caching
     with torch.no_grad():
-        encoded_patches = model.patch_level_decoder(patches)["last_hidden_state"]
+        current_patch_count = patches.shape[1]
+        
+        if use_cache and hasattr(model, 'patch_cache'):
+            # 使用缓存的patch编码逻辑
+            if (model.patch_cache['encoded_patches'] is not None and 
+                model.patch_cache['cache_length'] == current_patch_count - 1):
+                # 只需要编码最后一个patch
+                last_patch = patches[:, -1:, :]
+                outputs = model.patch_level_decoder(
+                    last_patch, 
+                    past_key_values=model.patch_cache['past_key_values'],
+                    use_cache=True
+                )
+                new_encoded_patch = outputs["last_hidden_state"]
+                
+                # 更新缓存
+                model.patch_cache['encoded_patches'] = torch.cat([
+                    model.patch_cache['encoded_patches'], 
+                    new_encoded_patch
+                ], dim=1)
+                model.patch_cache['past_key_values'] = outputs.get("past_key_values")
+                model.patch_cache['cache_length'] = current_patch_count
+                
+                encoded_patches = model.patch_cache['encoded_patches']
+            else:
+                # 重新计算所有patches
+                outputs = model.patch_level_decoder(patches, use_cache=True)
+                encoded_patches = outputs["last_hidden_state"]
+                
+                # 更新缓存
+                model.patch_cache['encoded_patches'] = encoded_patches
+                model.patch_cache['past_key_values'] = outputs.get("past_key_values")
+                model.patch_cache['cache_length'] = current_patch_count
+        else:
+            # 传统方式，不使用缓存
+            encoded_patches = model.patch_level_decoder(patches)["last_hidden_state"]
         
         # Apply steering to the last patch representation with normalization
         if steering_vector is not None and steering_strength > 0:
@@ -303,15 +338,21 @@ def generate_with_steering(model, patches, steering_vector, steering_strength, t
                 encoded_patches[0, -1, :] = h_s
             else:
                 effective_strength = steering_strength * (original_norm / (steering_norm + 1e-8)) * 0.1
-
                 encoded_patches[0, -1, :] = encoded_patches[0, -1, :] + effective_strength * steering_vector
     
     generated_patch = []
     
-    # Generate characters for this patch
+    # Generate characters for this patch with optional char-level caching
+    char_past_key_values = None
     with torch.no_grad():
         while True:
-            prob = model.char_level_decoder.generate(encoded_patches[0][-1], tokens).cpu().detach().numpy()
+            if use_cache and hasattr(model.char_level_decoder, 'generate_with_cache'):
+                prob, char_past_key_values = model.char_level_decoder.generate_with_cache(
+                    encoded_patches[0][-1], tokens, past_key_values=char_past_key_values
+                )
+                prob = prob.cpu().detach().numpy()
+            else:
+                prob = model.char_level_decoder.generate(encoded_patches[0][-1], tokens).cpu().detach().numpy()
             
             prob = safe_normalize_probs(prob)
             prob = simple_top_k_sampling(prob, top_k) if top_k > 0 else prob
@@ -388,7 +429,7 @@ def fuse_probs_melody_only(p_base: np.ndarray,
     return out
 
 def generate_with_steering_abc_protected(model, patches, steering_vector, steering_strength,
-                           top_k=0, top_p=1, temperature=1.0, device='cuda', use_norm=True):
+                           top_k=0, top_p=1, temperature=1.0, device='cuda', use_norm=True, use_cache=True):
     """
     单步生成一个 patch；对字符级分布做“语法保护 + 只旋律加偏置”的差分融合。
     """
@@ -404,8 +445,44 @@ def generate_with_steering_abc_protected(model, patches, steering_vector, steeri
     patches = patches.reshape(len(patches), -1, PATCH_SIZE)
 
     with torch.no_grad():
-        # 先拿“无风格”的最后一片隐藏
-        encoded = model.patch_level_decoder(patches)["last_hidden_state"]  # [1, T, H]
+        # Get patch-level features with optional caching (同generate_with_steering逻辑)
+        current_patch_count = patches.shape[1]
+        
+        if use_cache and hasattr(model, 'patch_cache'):
+            # 使用缓存的patch编码逻辑
+            if (model.patch_cache['encoded_patches'] is not None and 
+                model.patch_cache['cache_length'] == current_patch_count - 1):
+                # 只需要编码最后一个patch
+                last_patch = patches[:, -1:, :]
+                outputs = model.patch_level_decoder(
+                    last_patch, 
+                    past_key_values=model.patch_cache['past_key_values'],
+                    use_cache=True
+                )
+                new_encoded_patch = outputs["last_hidden_state"]
+                
+                # 更新缓存
+                model.patch_cache['encoded_patches'] = torch.cat([
+                    model.patch_cache['encoded_patches'], 
+                    new_encoded_patch
+                ], dim=1)
+                model.patch_cache['past_key_values'] = outputs.get("past_key_values")
+                model.patch_cache['cache_length'] = current_patch_count
+                
+                encoded = model.patch_cache['encoded_patches']
+            else:
+                # 重新计算所有patches
+                outputs = model.patch_level_decoder(patches, use_cache=True)
+                encoded = outputs["last_hidden_state"]
+                
+                # 更新缓存
+                model.patch_cache['encoded_patches'] = encoded
+                model.patch_cache['past_key_values'] = outputs.get("past_key_values")
+                model.patch_cache['cache_length'] = current_patch_count
+        else:
+            # 传统方式，不使用缓存
+            encoded = model.patch_level_decoder(patches)["last_hidden_state"]  # [1, T, H]
+            
         h_base = encoded[0, -1, :].clone()
 
         # 如果需要 steering，构造 h_style；否则直接用 base
@@ -423,12 +500,27 @@ def generate_with_steering_abc_protected(model, patches, steering_vector, steeri
             h_style = h_base
 
     generated_patch = []
+    
+    # Initialize cache for char-level generation
+    char_past_key_values_base = None
+    char_past_key_values_style = None
 
     with torch.no_grad():
         while True:
             # ---- 两路分布：base 与 style ----
-            p_base = model.char_level_decoder.generate(h_base, tokens).cpu().detach().numpy()
-            p_style = model.char_level_decoder.generate(h_style, tokens).cpu().detach().numpy()
+            if use_cache and hasattr(model.char_level_decoder, 'generate_with_cache'):
+                p_base, char_past_key_values_base = model.char_level_decoder.generate_with_cache(
+                    h_base, tokens, past_key_values=char_past_key_values_base
+                )
+                p_base = p_base.cpu().detach().numpy()
+                
+                p_style, char_past_key_values_style = model.char_level_decoder.generate_with_cache(
+                    h_style, tokens, past_key_values=char_past_key_values_style
+                )
+                p_style = p_style.cpu().detach().numpy()
+            else:
+                p_base = model.char_level_decoder.generate(h_base, tokens).cpu().detach().numpy()
+                p_style = model.char_level_decoder.generate(h_style, tokens).cpu().detach().numpy()
 
             probs = fuse_probs_melody_only(p_base, p_style, MELODY_MASK_ASCII, steering_strength)
 
@@ -472,8 +564,13 @@ def create_producer(
     max_time = generation_config.get('max_time', 20 * 60)  # 20 minutes
     max_length = generation_config.get('max_length', 2048)
     abc_protected = generation_config.get('abc_protected', True)
+    use_cache = generation_config.get('use_cache', True)
     
     gen_fn = generate_with_steering_abc_protected if abc_protected else generate_with_steering
+    
+    # 在生成开始时清除缓存
+    if use_cache and hasattr(model, 'clear_cache'):
+        model.clear_cache()
     
     start_time = time.time()
     step = 0
@@ -530,7 +627,8 @@ def create_producer(
                 top_k=TOP_K,
                 top_p=current_top_p,
                 temperature=current_temp,
-                device=device
+                device=device,
+                use_cache=use_cache
             )
             
             # Special handling for tunebody (from reference)
@@ -546,7 +644,8 @@ def create_producer(
                     top_k=TOP_K,
                     top_p=current_top_p,
                     temperature=current_temp,
-                    device=device
+                    device=device,
+                    use_cache=use_cache
                 )
                 predicted_patch = [ord(c) for c in '[r:0/'] + predicted_patch
             

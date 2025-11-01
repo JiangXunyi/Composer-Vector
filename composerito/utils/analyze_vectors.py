@@ -39,7 +39,7 @@ RESULT_PATH = "/deepfreeze/xunyijiang/projects/composerito/embedding_composer/as
 OUT_ROOT = "/deepfreeze/xunyijiang/projects/composerito/embedding_composer/asap-dataset/analysis5"
 
 RANDOM_STATE = 42
-MAX_LAYERS = 20  # generate 20 images per visualization method
+# MAX_LAYERS = 20  # generate 20 images per visualization method
 DPI = 160
 
 # ----------------------------
@@ -140,7 +140,7 @@ def parse_args():
                         help='Directory to save analysis results')
     parser.add_argument('--composer_prompts', action='store_false',
                         help='Skip displaying composer prompt embeddings in visualizations')
-    parser.add_argument('--max_layers', type=int, default=MAX_LAYERS,
+    parser.add_argument('--max_layers', type=int, default=20,
                         help='Maximum number of layers to analyze')
     parser.add_argument('--skip_pca', action='store_true',
                         help='Skip PCA visualization')
@@ -160,6 +160,10 @@ def parse_args():
                         help='Minimum samples per composer to include in analysis')
     parser.add_argument('--analyze_dataset', action='store_true',
                         help='Show dataset composition analysis')
+    parser.add_argument('--composers', nargs='+', type=str, default=None,
+                        help='Only analyze specified composers (subset filtering)')
+    parser.add_argument('--target_layers', nargs='+', type=int, default=[0, 4, 9, 14, 19],
+                        help='Specify target layers for analysis')
     return parser.parse_args()
 
 # optional UMAP
@@ -187,7 +191,7 @@ def unique_preserve(seq):
             out.append(s)
     return out
 
-def collect_layer_data(result: Dict, layer_key: str, min_samples_per_composer: int = 2) -> Tuple[np.ndarray, List[str], List[str], Dict[str, np.ndarray]]:
+def collect_layer_data(result: Dict, layer_key: str, min_samples_per_composer: int = 2, filter_composers: List[str] = None) -> Tuple[np.ndarray, List[str], List[str], Dict[str, np.ndarray]]:
     """
     Return:
       X         : (N, H) piece embeddings for this layer
@@ -196,6 +200,7 @@ def collect_layer_data(result: Dict, layer_key: str, min_samples_per_composer: i
       prompts   : dict[composer] -> (H,) composer prompt embedding for this layer
     
     Filters out composers with fewer than min_samples_per_composer samples.
+    If filter_composers is provided, only includes those composers.
     """
     layers = result.get("layers", {})
     layer_blob = layers.get(layer_key, {})
@@ -205,10 +210,24 @@ def collect_layer_data(result: Dict, layer_key: str, min_samples_per_composer: i
     all_data = []
     
     for composer, pieces in layer_blob.items():
-        for piece_id, emb in pieces.items():
-            vec = to_numpy(emb).reshape(-1)
-            all_data.append((vec, composer, piece_id))
-            composer_counts[composer] += 1
+        # Filter by specified composers if provided
+        if filter_composers is not None and composer not in filter_composers:
+            continue
+            
+        # Handle both old format (dict) and new format (list)
+        if isinstance(pieces, list):
+            # New format: pieces is a list of tensors
+            for idx, emb in enumerate(pieces):
+                vec = to_numpy(emb).reshape(-1)
+                piece_id = f"{composer}_{idx}"  # Generate synthetic piece ID
+                all_data.append((vec, composer, piece_id))
+                composer_counts[composer] += 1
+        elif isinstance(pieces, dict):
+            # Old format: pieces is a dict mapping piece_id -> tensor
+            for piece_id, emb in pieces.items():
+                vec = to_numpy(emb).reshape(-1)
+                all_data.append((vec, composer, piece_id))
+                composer_counts[composer] += 1
     
     # Filter out composers with insufficient samples
     valid_composers = {comp for comp, count in composer_counts.items() 
@@ -571,7 +590,7 @@ def compute_centroid_separability(X: np.ndarray, y: List[str]) -> float:
     
     return separability
 
-def comprehensive_layer_evaluation(result: Dict, out_root: str, min_samples: int = 2):
+def comprehensive_layer_evaluation(result: Dict, out_root: str, min_samples: int = 2, filter_composers: List[str] = None, max_layers: int = 20):
     """
     Comprehensive evaluation of all layers using multiple metrics.
     Produces a summary comparing all layers.
@@ -583,9 +602,9 @@ def comprehensive_layer_evaluation(result: Dict, out_root: str, min_samples: int
     
     print("Computing comprehensive layer evaluation...")
     
-    for lk in layers[:MAX_LAYERS]:
+    for lk in layers[:max_layers]:
         print(f"  Evaluating {lk}...")
-        X, y, ids, _ = collect_layer_data(result, lk, min_samples_per_composer=min_samples)
+        X, y, ids, _ = collect_layer_data(result, lk, min_samples_per_composer=min_samples, filter_composers=filter_composers)
         if X.size == 0 or len(set(y)) < 2:
             print(f"    Skip {lk}: insufficient data")
             continue
@@ -778,13 +797,13 @@ def comprehensive_layer_evaluation(result: Dict, out_root: str, min_samples: int
 # ----------------------------
 # Visualization per layer
 # ----------------------------
-def visualize_pca_per_layer(result: Dict, out_root: str, show_prompts: bool = True, dpi: int = DPI, min_samples: int = 2):
+def visualize_pca_per_layer(result: Dict, out_root: str, show_prompts: bool = True, dpi: int = DPI, min_samples: int = 2, filter_composers: List[str] = None, max_layers: int = 20):
     out_dir = ensure_dir(out_root, "PCA")
     layers = sorted([k for k in result.get("layers", {}).keys()], key=lambda s: int(s.replace("layer","")))
-    layers = layers[:MAX_LAYERS]
+    layers = layers[:max_layers]
 
     for lk in layers:
-        X, y, ids, prompts = collect_layer_data(result, lk, min_samples_per_composer=min_samples)
+        X, y, ids, prompts = collect_layer_data(result, lk, min_samples_per_composer=min_samples, filter_composers=filter_composers)
         if X.size == 0:
             print(f"[PCA] skip {lk}: no data")
             continue
@@ -831,13 +850,13 @@ def visualize_pca_per_layer(result: Dict, out_root: str, show_prompts: bool = Tr
         _save_fig(fig, os.path.join(out_dir, f"{lk}.png"))
         plt.close(fig)
 
-def visualize_tsne_per_layer(result: Dict, out_root: str, show_prompts: bool = True, dpi: int = DPI, min_samples: int = 2):
+def visualize_tsne_per_layer(result: Dict, out_root: str, show_prompts: bool = True, dpi: int = DPI, min_samples: int = 2, filter_composers: List[str] = None, max_layers: int = 20):
     out_dir = ensure_dir(out_root, "TSNE")
     layers = sorted([k for k in result.get("layers", {}).keys()], key=lambda s: int(s.replace("layer","")))
-    layers = layers[:MAX_LAYERS]
+    layers = layers[:max_layers]
 
     for lk in layers:
-        X, y, ids, prompts = collect_layer_data(result, lk, min_samples_per_composer=min_samples)
+        X, y, ids, prompts = collect_layer_data(result, lk, min_samples_per_composer=min_samples, filter_composers=filter_composers)
         if X.size == 0 or X.shape[0] < 5:
             print(f"[t-SNE] skip {lk}: insufficient samples")
             continue
@@ -874,15 +893,15 @@ def visualize_tsne_per_layer(result: Dict, out_root: str, show_prompts: bool = T
         _save_fig(fig, os.path.join(out_dir, f"{lk}.png"))
         plt.close(fig)
 
-def visualize_umap_per_layer(result: Dict, out_root: str, show_prompts: bool = True, dpi: int = DPI, min_samples: int = 2):
+def visualize_umap_per_layer(result: Dict, out_root: str, show_prompts: bool = True, dpi: int = DPI, min_samples: int = 2, filter_composers: List[str] = None, max_layers: int = 20):
     if not HAVE_UMAP:
         return
     out_dir = ensure_dir(out_root, "UMAP")
     layers = sorted([k for k in result.get("layers", {}).keys()], key=lambda s: int(s.replace("layer","")))
-    layers = layers[:MAX_LAYERS]
+    layers = layers[:max_layers]
 
     for lk in layers:
-        X, y, ids, prompts = collect_layer_data(result, lk, min_samples_per_composer=min_samples)
+        X, y, ids, prompts = collect_layer_data(result, lk, min_samples_per_composer=min_samples, filter_composers=filter_composers)
         if X.size == 0 or X.shape[0] < 5:
             print(f"[UMAP] skip {lk}: insufficient samples")
             continue
@@ -981,12 +1000,12 @@ def _scatter_2d_no_legend(
     # ax.set_ylabel("Dim 2", fontweight='bold', fontsize=10)
     ax.grid(True, alpha=0.3)
 
-def visualize_multi_layer_comparison(result: Dict, out_root: str, show_prompts: bool = True, dpi: int = DPI, min_samples: int = 2):
+def visualize_multi_layer_comparison(result: Dict, out_root: str, show_prompts: bool = True, dpi: int = DPI, min_samples: int = 2, filter_composers: List[str] = None, target_layers: List[int] = [0, 4, 9, 14, 19]):
     """Create multi-panel plots showing layers 1, 5, 10, 15, 20 for PCA and t-SNE."""
     out_dir = ensure_dir(out_root, "MultiLayer")
     
     # Target layers to show
-    target_layers = [0, 4, 9, 14, 19]
+    target_layers = target_layers
     available_layers = sorted([k for k in result.get("layers", {}).keys()], key=lambda s: int(s.replace("layer","")))
     
     # Filter to only available target layers
@@ -1001,7 +1020,7 @@ def visualize_multi_layer_comparison(result: Dict, out_root: str, show_prompts: 
         return
     
     # Get all composers from first available layer to establish consistent palette
-    X_sample, y_sample, _, _ = collect_layer_data(result, layer_keys[0], min_samples_per_composer=min_samples)
+    X_sample, y_sample, _, _ = collect_layer_data(result, layer_keys[0], min_samples_per_composer=min_samples, filter_composers=filter_composers)
     composers = unique_preserve(y_sample)
     palette = _make_palette(composers)
     
@@ -1011,7 +1030,7 @@ def visualize_multi_layer_comparison(result: Dict, out_root: str, show_prompts: 
         axes = [axes]
     
     for i, lk in enumerate(layer_keys):
-        X, y, ids, prompts = collect_layer_data(result, lk, min_samples_per_composer=min_samples)
+        X, y, ids, prompts = collect_layer_data(result, lk, min_samples_per_composer=min_samples, filter_composers=filter_composers)
         if X.size == 0:
             print(f"[PCA Multi] skip {lk}: no data")
             continue
@@ -1064,7 +1083,7 @@ def visualize_multi_layer_comparison(result: Dict, out_root: str, show_prompts: 
         axes = [axes]
     
     for i, lk in enumerate(layer_keys):
-        X, y, ids, prompts = collect_layer_data(result, lk, min_samples_per_composer=min_samples)
+        X, y, ids, prompts = collect_layer_data(result, lk, min_samples_per_composer=min_samples, filter_composers=filter_composers)
         if X.size == 0 or X.shape[0] < 5:
             print(f"[t-SNE Multi] skip {lk}: insufficient samples")
             continue
@@ -1099,14 +1118,14 @@ def visualize_multi_layer_comparison(result: Dict, out_root: str, show_prompts: 
 # ----------------------------
 # Linear probing & silhouette
 # ----------------------------
-def linear_probe_and_confusions(result: Dict, out_root: str, min_samples: int = 2):
+def linear_probe_and_confusions(result: Dict, out_root: str, min_samples: int = 2, filter_composers: List[str] = None, max_layers: int = 20):
     """Train a simple multinomial Logistic Regression per layer; save confusion matrix per layer."""
     out_dir = ensure_dir(out_root, "LinearProbe")
     layers = sorted([k for k in result.get("layers", {}).keys()], key=lambda s: int(s.replace("layer","")))
     accs = []
 
-    for lk in layers[:MAX_LAYERS]:
-        X, y, ids, _ = collect_layer_data(result, lk, min_samples_per_composer=min_samples)
+    for lk in layers[:max_layers]:
+        X, y, ids, _ = collect_layer_data(result, lk, min_samples_per_composer=min_samples, filter_composers=filter_composers)
         if X.size == 0 or len(set(y)) < 2:
             print(f"[LinearProbe] skip {lk}: insufficient classes")
             continue
@@ -1151,14 +1170,14 @@ def linear_probe_and_confusions(result: Dict, out_root: str, min_samples: int = 
         fig.savefig(os.path.join(out_dir, "accuracy_summary.png"))
         plt.close(fig)
 
-def silhouette_per_layer(result: Dict, out_root: str, min_samples: int = 2):
+def silhouette_per_layer(result: Dict, out_root: str, min_samples: int = 2, filter_composers: List[str] = None, max_layers: int = 20):
     """Compute silhouette score per layer and save per-layer bar (or skip if invalid)."""
     out_dir = ensure_dir(out_root, "Silhouette")
     layers = sorted([k for k in result.get("layers", {}).keys()], key=lambda s: int(s.replace("layer","")))
     scores = []
 
-    for lk in layers[:MAX_LAYERS]:
-        X, y, ids, _ = collect_layer_data(result, lk, min_samples_per_composer=min_samples)
+    for lk in layers[:max_layers]:
+        X, y, ids, _ = collect_layer_data(result, lk, min_samples_per_composer=min_samples, filter_composers=filter_composers)
         if X.size == 0 or len(set(y)) < 2:
             print(f"[Silhouette] skip {lk}: insufficient classes/data")
             continue
@@ -1213,40 +1232,40 @@ def main():
         
     # Multi-layer comparison plots 
     print("Creating multi-layer comparison plots …")
-    visualize_multi_layer_comparison(result, args.output_dir, show_prompts=not args.composer_prompts, dpi=args.dpi, min_samples=args.min_samples)
+    visualize_multi_layer_comparison(result, args.output_dir, show_prompts=not args.composer_prompts, dpi=args.dpi, min_samples=args.min_samples, filter_composers=args.composers, target_layers=args.target_layers)
 
     # Comprehensive layer evaluation 
     if not args.skip_comprehensive:
         print("Running comprehensive layer evaluation …")
-        comprehensive_layer_evaluation(result, args.output_dir, min_samples=args.min_samples)
+        comprehensive_layer_evaluation(result, args.output_dir, min_samples=args.min_samples, filter_composers=args.composers, max_layers=args.max_layers)
             
-    # # 1) PCA (20 images, one per layer)
+    # # 1) PCA (32 images, one per layer)
     # if not args.skip_pca:
     #     print("Plotting PCA per layer …")
-    #     visualize_pca_per_layer(result, args.output_dir, show_prompts=not args.composer_prompts, dpi=args.dpi, min_samples=args.min_samples)
+    #     visualize_pca_per_layer(result, args.output_dir, show_prompts=not args.composer_prompts, dpi=args.dpi, min_samples=args.min_samples, filter_composers=args.composers, max_layers=args.max_layers)
 
-    # # 2) t-SNE (20 images, one per layer)
+    # # 2) t-SNE (32 images, one per layer)
     # if not args.skip_tsne:
     #     print("Plotting t-SNE per layer …")
-    #     visualize_tsne_per_layer(result, args.output_dir, show_prompts=not args.composer_prompts, dpi=args.dpi, min_samples=args.min_samples)
+    #     visualize_tsne_per_layer(result, args.output_dir, show_prompts=not args.composer_prompts, dpi=args.dpi, min_samples=args.min_samples, filter_composers=args.composers, max_layers=args.max_layers)
 
-    # # 3) UMAP (20 images, one per layer) if available
+    # # 3) UMAP (32 images, one per layer) if available
     # if not args.skip_umap:
     #     if HAVE_UMAP:
     #         print("Plotting UMAP per layer …")
-    #         visualize_umap_per_layer(result, args.output_dir, show_prompts=not args.composer_prompts, dpi=args.dpi, min_samples=args.min_samples)
+    #         visualize_umap_per_layer(result, args.output_dir, show_prompts=not args.composer_prompts, dpi=args.dpi, min_samples=args.min_samples, filter_composers=args.composers, max_layers=args.max_layers)
     #     else:
     #         print("UMAP not installed; skipped.")
 
     # # Linear classifier probing (confusion matrix per layer + summary)
     # if not args.skip_linear_probe:
     #     print("Running linear probing …")
-    #     linear_probe_and_confusions(result, args.output_dir, min_samples=args.min_samples)
+    #     linear_probe_and_confusions(result, args.output_dir, min_samples=args.min_samples, filter_composers=args.composers, max_layers=args.max_layers)
 
     # # Silhouette scores (per layer + summary)
     # if not args.skip_silhouette:
     #     print("Computing silhouette scores …")
-    #     silhouette_per_layer(result, args.output_dir, min_samples=args.min_samples)
+    #     silhouette_per_layer(result, args.output_dir, min_samples=args.min_samples, filter_composers=args.composers, max_layers=args.max_layers)
 
     # print("Done. Figures under:", args.output_dir)
 

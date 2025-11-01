@@ -34,7 +34,7 @@ def load_vec(fp: str, layer: Optional[int]) -> Optional[np.ndarray]:
     try:
         if fp.endswith(".npy"):
             v = np.load(fp).reshape(-1); return v
-        blob = torch.load(fp, map_location="cpu")
+        blob = torch.load(fp, map_location="cpu", weights_only=False)
         if isinstance(blob, dict):
             if layer is not None:
                 lk = f"layer{layer}"
@@ -74,20 +74,42 @@ def find_prompt_folders(run_dir: str, targets: List[str]) -> Dict[str, Dict]:
     return out
 
 def load_mean_vec_from_dir(dirpath: str, layer: Optional[int], use_clap: bool = False) -> Optional[np.ndarray]:
-    if use_clap:
-        # Pattern: generated_*.clap.pth
-        files = list_files([os.path.join(dirpath,"*.clap.pth")])
-    else:
-        # Pattern: m3_composer=*_steer_by_*_L*.pth
-        files = list_files([os.path.join(dirpath,"m3_*.pth")])
+    """
+    Load and average embeddings from a directory, supporting both:
+    1. Direct files in dirpath
+    2. Files in sample_* subdirectories
+    """
+    vecs = []
     
-    vecs=[]
-    for f in files:
-        v = load_vec(f, layer)
-        if v is not None and np.all(np.isfinite(v)):
-            vecs.append(l2norm(v))
-    if not vecs: return None
-    return l2norm(np.stack(vecs,0).mean(0))
+    # Check for sample_* subdirectories first
+    sample_dirs = glob.glob(os.path.join(dirpath, "sample_*"))
+    if sample_dirs:
+        # NEW STRUCTURE: sample_* subdirectories
+        for sample_dir in sample_dirs:
+            if use_clap:
+                files = list_files([os.path.join(sample_dir, "*.clap.pth")])
+            else:
+                files = list_files([os.path.join(sample_dir, "m3_*.pth")])
+            
+            for f in files:
+                v = load_vec(f, layer)
+                if v is not None and np.all(np.isfinite(v)):
+                    vecs.append(l2norm(v))
+    else:
+        # OLD STRUCTURE: direct files in dirpath
+        if use_clap:
+            files = list_files([os.path.join(dirpath, "*.clap.pth")])
+        else:
+            files = list_files([os.path.join(dirpath, "m3_*.pth")])
+        
+        for f in files:
+            v = load_vec(f, layer)
+            if v is not None and np.all(np.isfinite(v)):
+                vecs.append(l2norm(v))
+    
+    if not vecs: 
+        return None
+    return l2norm(np.stack(vecs, 0).mean(0))
 
 def load_baselines(run_dir: str, targets: List[str],
                    layer: Optional[int], strategy: str="any", use_clap: bool = False) -> Dict[str,np.ndarray]:
@@ -274,59 +296,154 @@ def eval_one_vs_all(run_dir: str, targets: Optional[List[str]], alphas: List[flo
                 if not alpha_dirs:
                     continue
                 
-                gen_files = []
+                # Process each alpha directory for sample_* support
                 for alpha_dir in alpha_dirs:
                     if not os.path.isdir(alpha_dir):
                         continue
                     
-                    if use_clap:
-                        gen_files += list_files([os.path.join(alpha_dir,"*.clap.pth")])
+                    # Check for sample_* subdirectories vs direct files
+                    sample_dirs = glob.glob(os.path.join(alpha_dir, "sample_*"))
+                    
+                    if sample_dirs:
+                        # NEW STRUCTURE: Process both individual samples and their average
+                        print(f"[DEBUG] Found {len(sample_dirs)} sample subdirectories in {prompt_comp}/{steer_name}/{alpha}")
+                        
+                        # Collect all individual embeddings
+                        all_embeddings = []
+                        individual_files = []
+                        
+                        for sample_dir in sample_dirs:
+                            if use_clap:
+                                files = list_files([os.path.join(sample_dir, "*.clap.pth")])
+                            else:
+                                files = list_files([os.path.join(sample_dir, "m3_*.pth")])
+                            
+                            for f in files:
+                                v = load_vec(f, layer)
+                                if v is not None and np.all(np.isfinite(v)):
+                                    all_embeddings.append(l2norm(v))
+                                    individual_files.append(f)
+                        
+                        if not all_embeddings:
+                            print(f"[DEBUG] {prompt_comp}/{steer_name}/{alpha}: no valid embeddings in sample subdirectories")
+                            continue
+                        
+                        file_count += len(individual_files)
+                        
+                        # 1. Add individual sample records (preserving original behavior)
+                        for i, (v, f) in enumerate(zip(all_embeddings, individual_files)):
+                            sims = [cosine(v, basemap[L]) for L in labels]
+                            label2sim = dict(zip(labels, sims))
+                            sim_prompt = label2sim.get(prompt_comp, np.nan)
+                            
+                            # For combo steers: treat entire steer_name as a single entity
+                            # Set sim_target and rank_s to NaN since combos aren't in baseline
+                            sim_target = np.nan
+                            rank_target = np.nan
+                            margin = np.nan
+                            is_top1 = 0
+                            
+                            # But we CAN rank the prompt composer
+                            order = np.argsort(-np.asarray(sims))
+                            ranks = {labels[i]: (r+1) for r,i in enumerate(order)}
+                            rank_prompt = ranks.get(prompt_comp, np.nan)
+                            
+                            rows.append({
+                                "prompt": prompt_comp,
+                                "steer": steer_name,
+                                "alpha": str(alpha),
+                                "file": os.path.basename(f),
+                                **{f"sim_{L}": label2sim[L] for L in labels},
+                                "sim_target": sim_target,
+                                "sim_prompt": sim_prompt,
+                                "delta_sc": np.nan,
+                                "margin_s_vs_next": margin,
+                                "rank_s": rank_target,
+                                "rank_c": rank_prompt,
+                                "is_top1_s": is_top1,
+                            })
+                        
+                        # 2. Add averaged record (new functionality)
+                        mean_vec = l2norm(np.stack(all_embeddings, 0).mean(0))
+                        sims = [cosine(mean_vec, basemap[L]) for L in labels]
+                        label2sim = dict(zip(labels, sims))
+                        sim_prompt = label2sim.get(prompt_comp, np.nan)
+                        
+                        # For combo steers: treat entire steer_name as a single entity
+                        sim_target = np.nan
+                        rank_target = np.nan
+                        margin = np.nan
+                        is_top1 = 0
+                        
+                        # But we CAN rank the prompt composer
+                        order = np.argsort(-np.asarray(sims))
+                        ranks = {labels[i]: (r+1) for r,i in enumerate(order)}
+                        rank_prompt = ranks.get(prompt_comp, np.nan)
+                        
+                        rows.append({
+                            "prompt": prompt_comp,
+                            "steer": steer_name,
+                            "alpha": str(alpha),
+                            "file": f"AVERAGED_from_{len(all_embeddings)}_samples",
+                            **{f"sim_{L}": label2sim[L] for L in labels},
+                            "sim_target": sim_target,
+                            "sim_prompt": sim_prompt,
+                            "delta_sc": np.nan,
+                            "margin_s_vs_next": margin,
+                            "rank_s": rank_target,
+                            "rank_c": rank_prompt,
+                            "is_top1_s": is_top1,
+                        })
+                        
                     else:
-                        gen_files += list_files([os.path.join(alpha_dir,"m3_*.pth")])
-                
-                # Remove duplicates
-                gen_files = list(set(gen_files))
-                
-                if not gen_files:
-                    continue
-                
-                file_count += len(gen_files)
-                
-                for f in gen_files:
-                    v = load_vec(f, layer)
-                    if v is None: continue
-                    v = l2norm(v)
-                    sims = [cosine(v, basemap[L]) for L in labels]
-                    
-                    label2sim = dict(zip(labels, sims))
-                    sim_prompt = label2sim.get(prompt_comp, np.nan)
-                    
-                    # For combo steers: treat entire steer_name as a single entity
-                    # Set sim_target and rank_s to NaN since combos aren't in baseline
-                    sim_target = np.nan
-                    rank_target = np.nan
-                    margin = np.nan
-                    is_top1 = 0
-                    
-                    # But we CAN rank the prompt composer
-                    order = np.argsort(-np.asarray(sims))
-                    ranks = {labels[i]: (r+1) for r,i in enumerate(order)}
-                    rank_prompt = ranks.get(prompt_comp, np.nan)
-                    
-                    rows.append({
-                        "prompt": prompt_comp,
-                        "steer": steer_name,  # Full combo name like "Mozart-0.30__Debussy-0.70"
-                        "alpha": str(alpha),
-                        "file": f,
-                        **{f"sim_{L}": label2sim[L] for L in labels},
-                        "sim_target": sim_target,
-                        "sim_prompt": sim_prompt,
-                        "delta_sc": np.nan,  # Can't compute without sim_target
-                        "margin_s_vs_next": margin,
-                        "rank_s": rank_target,
-                        "rank_c": rank_prompt,
-                        "is_top1_s": is_top1,
-                    })
+                        # OLD STRUCTURE: Direct files in alpha directory
+                        if use_clap:
+                            gen_files = list_files([os.path.join(alpha_dir, "*.clap.pth")])
+                        else:
+                            gen_files = list_files([os.path.join(alpha_dir, "m3_*.pth")])
+                        
+                        if not gen_files:
+                            continue
+                        
+                        file_count += len(gen_files)
+                        print(f"[DEBUG] Found {len(gen_files)} files directly in {prompt_comp}/{steer_name}/{alpha}")
+                        
+                        # Process each file individually (original behavior)
+                        for f in gen_files:
+                            v = load_vec(f, layer)
+                            if v is None:
+                                continue
+                            
+                            v = l2norm(v)
+                            sims = [cosine(v, basemap[L]) for L in labels]
+                            label2sim = dict(zip(labels, sims))
+                            sim_prompt = label2sim.get(prompt_comp, np.nan)
+                            
+                            # For combo steers: treat entire steer_name as a single entity
+                            sim_target = np.nan
+                            rank_target = np.nan
+                            margin = np.nan
+                            is_top1 = 0
+                            
+                            # But we CAN rank the prompt composer
+                            order = np.argsort(-np.asarray(sims))
+                            ranks = {labels[i]: (r+1) for r,i in enumerate(order)}
+                            rank_prompt = ranks.get(prompt_comp, np.nan)
+                            
+                            rows.append({
+                                "prompt": prompt_comp,
+                                "steer": steer_name,
+                                "alpha": str(alpha),
+                                "file": os.path.basename(f),
+                                **{f"sim_{L}": label2sim[L] for L in labels},
+                                "sim_target": sim_target,
+                                "sim_prompt": sim_prompt,
+                                "delta_sc": np.nan,
+                                "margin_s_vs_next": margin,
+                                "rank_s": rank_target,
+                                "rank_c": rank_prompt,
+                                "is_top1_s": is_top1,
+                            })
     
     print(f"\n[info] Processed {file_count} embedding files")
     print(f"[info] Expected ~{len(all_composer_dirs)} * {len(steer_composers)} * {len(alphas)} = {len(all_composer_dirs) * len(steer_composers) * len(alphas)} files")
@@ -409,7 +526,7 @@ def main():
     
     # Load baseline dict (required)
     print(f"Loading baseline dictionary from {args.baseline_dict}")
-    baseline_dict = torch.load(args.baseline_dict, map_location="cpu")
+    baseline_dict = torch.load(args.baseline_dict, map_location="cpu", weights_only=False)
     if not isinstance(baseline_dict, dict):
         raise ValueError(f"Baseline file must contain a dictionary, got {type(baseline_dict)}")
     print(f"Loaded {len(baseline_dict)} baseline embeddings")

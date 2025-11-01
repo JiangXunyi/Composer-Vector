@@ -15,6 +15,9 @@ import copy
 import logging
 import warnings
 import traceback  # NEW
+import threading
+from concurrent.futures import ProcessPoolExecutor, as_completed
+import multiprocessing
 # NEW: safe tqdm import
 try:
     from tqdm import tqdm
@@ -319,7 +322,7 @@ def abc2midi_pipeline(abc_path: str, midi_path: str, keep_all_voices=True,
         with open(abc_path, "r", encoding="utf-8") as f:
             original = f.read()
     except Exception:
-        return False
+        return False, "read abc failed"
 
     def maybe_inject_q(text: str):
         if not inject_q:
@@ -438,6 +441,55 @@ def wav2mp3_silent(wav_path: str, mp3_path: str, bitrate: str = "128k", max_sec:
     except Exception:
         return False
 
+# ----------------- Worker Function for ProcessPool -----------------
+def process_one_worker(abc_file: str,
+                       sample_rate: int, bitrate: str, soundfont: str | None,
+                       export_xml: bool, keep_all_voices: bool, inject_q: bool,
+                       max_sec: int, max_channels: int, debug: bool = False) -> tuple[str, bool, str]:
+    """
+    Process a single ABC file in a separate process.
+    Returns: (abc_file, success, status_message)
+    """
+    # Set debug flag for this process
+    global DEBUG
+    DEBUG = debug
+    
+    midi_path = str(Path(abc_file).with_suffix(".mid"))
+    wav_path  = str(Path(abc_file).with_suffix(".wav"))
+    mp3_path  = str(Path(abc_file).with_suffix(".mp3"))
+
+    try:
+        # Step 1: ABC to MIDI
+        ok_midi, err_msg = abc2midi_pipeline(
+            abc_file, midi_path,
+            keep_all_voices=keep_all_voices,
+            inject_q=inject_q,
+            export_xml=export_xml,
+            max_midi_sec=max_sec,
+            max_midi_channels=max_channels,
+        )
+        if not ok_midi:
+            return abc_file, False, f"MIDI conversion failed: {err_msg or 'unknown error'}"
+
+        # Step 2: MIDI to WAV
+        sf2 = os.path.expanduser(soundfont) if soundfont else None
+        ok_wav = midi2wav_silent_cli(midi_path, wav_path, sample_rate, soundfont=sf2)
+        if not ok_wav:
+            return abc_file, False, "WAV conversion failed"
+
+        # Step 3: Trim and convert to MP3
+        _ffmpeg_trim_wav_inplace(wav_path, max_sec)
+        ok_mp3 = wav2mp3_silent(wav_path, mp3_path, bitrate, max_sec=max_sec)
+
+        # Success if MP3 worked or at least WAV exists
+        if ok_mp3 or (os.path.exists(wav_path) and os.path.getsize(wav_path) > 0):
+            return abc_file, True, "Success"
+        else:
+            return abc_file, False, "MP3 conversion failed"
+
+    except Exception as e:
+        return abc_file, False, f"Exception: {str(e)}"
+
 # ----------------- Batch & CLI -----------------
 def find_abc_files(run_dir: str):
     patterns = [os.path.join(run_dir, "**/*.abc"), os.path.join(run_dir, "**/*.mtf")]
@@ -489,6 +541,8 @@ def main():
     parser.add_argument("--max_channels", type=int, default=15, help="Max melodic MIDI channels to use (default: 15)")
     # NEW: progress bars
     parser.add_argument("--progress", action="store_true", help="Show tqdm progress bars")
+    # NEW: multiprocessing
+    parser.add_argument("--threads", type=int, default=0, help="Number of processes for parallel processing (default: 0 = auto-detect, max 4)")
     args = parser.parse_args()
     DEBUG = bool(args.debug)
 
@@ -500,61 +554,93 @@ def main():
         # keep silent per requirement
         return
 
-    def process_one(abc_file: str):
-        midi_path = str(Path(abc_file).with_suffix(".mid"))
-        wav_path  = str(Path(abc_file).with_suffix(".wav"))
-        mp3_path  = str(Path(abc_file).with_suffix(".mp3"))
-
-        # NEW: per-file step progress bar
+    # Determine number of processes (limit to 4 by default)
+    if args.threads <= 0:
+        num_workers = min(4, multiprocessing.cpu_count() or 2)
+    else:
+        num_workers = args.threads
+    
+    if args.single_file:
+        if os.path.exists(args.single_file):
+            _, success, msg = process_one_worker(
+                args.single_file,
+                args.sample_rate, args.bitrate, args.soundfont,
+                args.export_xml, args.keep_all_voices, args.inject_q,
+                args.max_sec, args.max_channels, args.debug
+            )
+            print("Success" if success else f"Error: {msg}")
+        else:
+            print("Error: File not found")
+    else:
+        abc_files = find_abc_files(args.run_dir)
+        if not abc_files:
+            print("No ABC files found")
+            return
+        
+        print(f"Processing {len(abc_files)} ABC files using {num_workers} processes...")
+        
+        # Use ProcessPoolExecutor for parallel processing
+        success_count = 0
+        error_count = 0
+        
+        # Progress bar
         pbar = None
         if args.progress and tqdm is not None:
-            pbar = tqdm(total=3, desc=os.path.basename(abc_file), unit="step", leave=False)
+            pbar = tqdm(total=len(abc_files), desc="ABC->Audio", unit="file")
+        
+        # Lock for thread-safe printing (progress bar updates)
+        print_lock = threading.Lock()
+        
         try:
-            ok_midi, err_msg = abc2midi_pipeline(
-                abc_file, midi_path,
-                keep_all_voices=args.keep_all_voices,
-                inject_q=args.inject_q,
-                export_xml=args.export_xml,
-                max_midi_sec=args.max_sec,
-                max_midi_channels=args.max_channels,  # NEW
-            )
-            if pbar: pbar.update(1)
-            if not ok_midi:
-                print(f"Error: {err_msg or 'unknown MIDI conversion failure'}")
-                return
-
-            sf2 = os.path.expanduser(args.soundfont) if args.soundfont else None
-            ok_wav = midi2wav_silent_cli(midi_path, wav_path, args.sample_rate, soundfont=sf2)
-            if pbar: pbar.update(1)
-            if not ok_wav:
-                print("Error")
-                return
-
-            _ffmpeg_trim_wav_inplace(wav_path, args.max_sec)
-            ok_mp3 = wav2mp3_silent(wav_path, mp3_path, args.bitrate, max_sec=args.max_sec)
-            if pbar: pbar.update(1)
-
-            # 成功渲染（MP3 成功；或至少保留了被截断的 WAV）
-            if ok_mp3 or (os.path.exists(wav_path) and os.path.getsize(wav_path) > 0):
-                print("Success")
-            else:
-                print("Error")
+            # Use spawn context for better cross-platform compatibility
+            mp_context = multiprocessing.get_context("spawn")
+            with ProcessPoolExecutor(max_workers=num_workers, mp_context=mp_context) as executor:
+                # Submit all tasks
+                futures = [
+                    executor.submit(
+                        process_one_worker, abc_file,
+                        args.sample_rate, args.bitrate, args.soundfont,
+                        args.export_xml, args.keep_all_voices, args.inject_q,
+                        args.max_sec, args.max_channels, args.debug
+                    ) for abc_file in abc_files
+                ]
+                
+                # Process completed tasks
+                for future in as_completed(futures):
+                    try:
+                        file_path, success, msg = future.result()
+                        
+                        with print_lock:
+                            if success:
+                                success_count += 1
+                                if args.debug:
+                                    print(f"✓ {os.path.basename(file_path)}: {msg}")
+                            else:
+                                error_count += 1
+                                if args.debug:
+                                    print(f"✗ {os.path.basename(file_path)}: {msg}")
+                            
+                            if pbar:
+                                pbar.update(1)
+                                
+                    except Exception as e:
+                        with print_lock:
+                            error_count += 1
+                            if args.debug:
+                                print(f"✗ Future exception: {str(e)}")
+                            if pbar:
+                                pbar.update(1)
+        
         finally:
             if pbar:
                 pbar.close()
-
-    if args.single_file:
-        if os.path.exists(args.single_file):
-            process_one(args.single_file)
-        else:
-            # silent
-            pass
-    else:
-        abc_files = find_abc_files(args.run_dir)
-        # NEW: files-level progress bar
-        iterable = tqdm(abc_files, desc="ABC->Audio", unit="file") if (args.progress and tqdm is not None) else abc_files
-        for abc_file in iterable:
-            process_one(abc_file)
+        
+        # Final summary
+        total = success_count + error_count
+        print(f"\nCompleted: {success_count}/{total} files successfully converted ({success_count/total*100:.1f}%)")
+        if error_count > 0:
+            print(f"Errors: {error_count} files failed")
+        print(f"Used {num_workers} processes for processing")
 
 if __name__ == "__main__":
     main()

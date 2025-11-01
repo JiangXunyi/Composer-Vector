@@ -149,6 +149,7 @@ def find_abc_files(run_dir: str):
     # ChatMusician patterns: composer=/steer_by_*/coef/*.abc
     patterns = [
         os.path.join(run_dir, "composer=*/steer_by_*/*/*.abc"),
+        os.path.join(run_dir, "composer=*/steer_by_*/*/*/*.abc"),
         os.path.join(run_dir, "composer=*/steer_by_*/*.abc"),
         os.path.join(run_dir, "composer_*/steer_by_*/*/*.abc"),
         os.path.join(run_dir, "composer_*/steer_by_*/*.abc")

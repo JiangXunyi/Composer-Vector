@@ -1,9 +1,3 @@
-Romantic_Debussy, Claude_Chamber
 Romantic_Debussy, Claude_Keyboard
-Romantic_Debussy, Claude_Orchestral
-Classical_Haydn, Joseph_Chamber
 Classical_Haydn, Joseph_Keyboard
-Classical_Haydn, Joseph_Orchestral
-Romantic_Liszt, Franz_Chamber
 Romantic_Liszt, Franz_Keyboard
-Romantic_Liszt, Franz_Orchestral

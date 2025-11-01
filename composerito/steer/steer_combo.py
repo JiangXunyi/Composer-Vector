@@ -136,12 +136,13 @@ def _prompt_to_patches(lines: List[str]) -> torch.Tensor:
     return t
 
 # ========= IO layout helper =========
-def _make_dirs(output_root: str, run_ts: str, prompt_composer: str, steer_name: str, coeff: float, genre: str) -> str:
+def _make_dirs(output_root: str, run_ts: str, prompt_composer: str, steer_name: str, coeff: float, genre: str, sample_idx: int = 0) -> str:
     cdir = f"composer={prompt_composer}"
     idir = f"instrumental_{genre}"
     sdir = f"steer_by_{steer_name.replace(' ', '_')}"
     kdir = f"{coeff:.3f}"
-    out_dir = os.path.join(output_root, run_ts, cdir, idir, sdir, kdir)
+    sample_dir = f"sample_{sample_idx:03d}" if sample_idx > 0 else "sample_000"
+    out_dir = os.path.join(output_root, run_ts, cdir, idir, sdir, kdir, sample_dir)
     os.makedirs(out_dir, exist_ok=True)
     return out_dir
 
@@ -170,7 +171,20 @@ def _fuzzy_pick_composer(available: List[str], name: str) -> Optional[str]:
     return None
 
 def _mean_piece_vector(piece_map: Dict[str, torch.Tensor]) -> torch.Tensor:
-    vs = [t.detach().cpu().float().view(-1) for t in piece_map.values()]
+    """Compute mean of piece vectors, handling different tensor types safely."""
+    vs = []
+    for t in piece_map.values():
+        # Handle different tensor types safely
+        if isinstance(t, torch.Tensor):
+            t_processed = t.detach().cpu().float().view(-1)
+        else:
+            # Handle non-tensor data
+            t_processed = torch.tensor(t, dtype=torch.float32).view(-1)
+        vs.append(t_processed)
+    
+    if not vs:
+        raise ValueError("No valid tensors found in piece_map")
+    
     return torch.stack(vs, 0).mean(0)
 
 # NEW: normalize layers view once (supports text embedding layout or normal layout)
@@ -203,11 +217,30 @@ def _get_composer_mean_vec(layers_view: Dict[str, Any], layer_key: str, composer
     cache_key = (layer_key, composer, use_text_embedding)
     if cache_key in _COMPOSER_VEC_CACHE:
         return _COMPOSER_VEC_CACHE[cache_key]
-    layer_map = layers_view.get(layer_key, {})
-    cand = _fuzzy_pick_composer(list(layer_map.keys()), composer)
-    if cand is None:
-        raise KeyError(f"Composer '{composer}' not found in {layer_key}. Available: {list(layer_map.keys())[:8]}...")
-    v = _mean_piece_vector(layer_map[cand]).to(device)
+    
+    # get composer data
+    layer_data = layers_view.get(layer_key, {})
+    if composer not in layer_data:
+        available_composers = list(layer_data.keys())
+        raise ValueError(f"No composer data found for '{composer}' in layer '{layer_key}'. Available: {available_composers}")
+
+    composer_data = layer_data[composer]
+    
+    # Handle different data structures
+    if isinstance(composer_data, torch.Tensor):
+        # Direct tensor - this is the mean embedding for the composer
+        v = composer_data.detach().cpu().float().view(-1)
+    elif isinstance(composer_data, dict):
+        # Dictionary of pieces - need to compute mean or select specific piece
+        # Use mean of all pieces for this composer
+        vecs = [t.detach().cpu().float().view(-1) for t in composer_data.values()]
+        if len(vecs) == 0:
+            raise ValueError(f"No valid tensors found for composer '{composer}' in layer '{layer_key}'.")
+        v = torch.stack(vecs, 0).mean(0)
+    else:
+        raise ValueError(f"Unexpected data type for composer '{composer}' in layer '{layer_key}': {type(composer_data)}")
+    
+    v = v.to(device)
     v = torch.nn.functional.normalize(v, dim=0)
     _COMPOSER_VEC_CACHE[cache_key] = v
     return v
@@ -260,6 +293,7 @@ def create_generation_config(
     consumers: List[str],
     genre: Optional[str] = None,
     abc_protected: bool = True,
+    use_cache: bool = True,
 ) -> Dict[str, Any]:
     return {
         "composer": composer,
@@ -275,7 +309,8 @@ def create_generation_config(
         "max_length": 128 * PATCH_SIZE,
         "max_time": 20 * 60,
         "genre": genre,
-        "abc_protected": abc_protected
+        "abc_protected": abc_protected,
+        "use_cache": use_cache
     }
 
 class CustomABCWriter:
@@ -370,12 +405,14 @@ def run_cross_composer_steering(
     seed: Optional[int] = None,
     abc_protected: bool = True,
     use_text_embedding: bool = False,
+    samples_per_group: int = 1,
+    use_cache: bool = True,
 ) -> None:
     """
     For each prompt (era, composer, genre) in prompts.txt, and each combo in steering_combos:
       - Build combo steering vector from embeddings (mean per composer, then weighted sum, then L2 norm) [CACHED]
-      - Generate at each coefficient in strengths
-      - Save ABC/XML into structured folders
+      - Generate `samples_per_group` samples at each coefficient in strengths
+      - Save ABC/XML into structured folders with sample subdirectories
     """
     # --- helper: tag with weights, safe for folders ---
     def _combo_tag_from_spec(spec: str) -> str:
@@ -427,56 +464,66 @@ def run_cross_composer_steering(
             steer_vec, combo_tag = combo_vecs[combo]       # <<< 用 combo_tag，不再计算 combo_name
 
             for coeff in strengths:
-                # 用 combo_tag（含权重）作为 steer_by_* 的目录名
-                out_dir = _make_dirs(output_root, run_ts, prompt_composer, combo_tag, coeff, genre)
+                for sample_idx in range(samples_per_group):
+                    print(f"Generating sample {sample_idx + 1}/{samples_per_group} for {prompt_composer} -> {combo_tag} (coeff={coeff})")
+                    
+                    # 用 combo_tag（含权重）作为 steer_by_* 的目录名，增加 sample_idx
+                    out_dir = _make_dirs(output_root, run_ts, prompt_composer, combo_tag, coeff, genre, sample_idx)
 
-                # 文件名去重：带 seed 或自增索引
-                base = f"generated_{prompt_composer}_{genre}"
-                if seed is not None:
-                    abc_file = os.path.join(out_dir, f"{base}_seed{seed}")
-                else:
-                    abc_file = os.path.join(out_dir, base)
-                    idx = 1
-                    while os.path.exists(abc_file + ".abc") or os.path.exists(abc_file + "_raw.abc"):
-                        idx += 1
-                        abc_file = os.path.join(out_dir, f"{base}_{idx:02d}")
-                xml_file = abc_file + ".xml"
+                    # Use different seed for each sample to ensure variety
+                    current_seed = seed + sample_idx if seed is not None else None
 
-                gen_cfg = create_generation_config(
-                    composer=prompt_composer,
-                    seconds=seconds,
-                    steering_strength=float(coeff),
-                    steering_vector=steer_vec,
-                    seed=seed,
-                    consumers=["abc", "xml"] if consumers is None else consumers,
-                    genre=genre,
-                    abc_protected=abc_protected
-                )
+                    # 文件名去重：带 seed 或自增索引
+                    base = f"generated_{prompt_composer}_{genre}"
+                    if current_seed is not None:
+                        abc_file = os.path.join(out_dir, f"{base}_seed{current_seed}")
+                    else:
+                        abc_file = os.path.join(out_dir, base)
+                        idx = 1
+                        while os.path.exists(abc_file + ".abc") or os.path.exists(abc_file + "_raw.abc"):
+                            idx += 1
+                            abc_file = os.path.join(out_dir, f"{base}_{idx:02d}")
+                    xml_file = abc_file + ".xml"
 
-                consumer_objs = [CustomABCWriter(abc_file), CustomXMLConverter(xml_file)]
-                orch = GenerationOrchestrator(consumer_objs)
+                    gen_cfg = create_generation_config(
+                        composer=prompt_composer,
+                        seconds=seconds,
+                        steering_strength=float(coeff),
+                        steering_vector=steer_vec,
+                        seed=current_seed,
+                        consumers=["abc", "xml"] if consumers is None else consumers,
+                        genre=genre,
+                        abc_protected=abc_protected,
+                        use_cache=use_cache
+                    )
 
-                try:
-                    producer = create_producer(model, patchilizer, input_patches, gen_cfg)
-                    orch.run_generation(producer, gen_cfg)
-                except Exception as e:
-                    print(f"[ERROR] Generation failed: prompt='{prompt_composer}', combo='{combo_tag}', coef={coeff} | {e}")
-                    continue
+                    consumer_objs = [CustomABCWriter(abc_file), CustomXMLConverter(xml_file)]
+                    orch = GenerationOrchestrator(consumer_objs)
 
-                # Save config + meta (without vector tensor)
-                cfg_path = os.path.join(out_dir, "config.json")
-                cfg_to_save = dict(gen_cfg); cfg_to_save.pop("steering_vector", None)
-                with open(cfg_path, "w", encoding="utf-8") as jf:
-                    json.dump(cfg_to_save, jf, ensure_ascii=False, indent=2)
+                    try:
+                        producer = create_producer(model, patchilizer, input_patches, gen_cfg)
+                        orch.run_generation(producer, gen_cfg)
+                        print(f"✓ Sample {sample_idx + 1} generated successfully")
+                    except Exception as e:
+                        print(f"[ERROR] Generation failed for sample {sample_idx + 1}: prompt='{prompt_composer}', combo='{combo_tag}', coef={coeff} | {e}")
+                        continue
 
-                meta = {
-                    "run_ts": run_ts,
-                    "prompt": {"era": era, "composer": prompt_composer, "genre": genre},
-                    "steering": {"combo": combo, "combo_tag": combo_tag, "layer": layer, "coeff": float(coeff)},
-                    "embedding_file": embedding_path,
-                }
-                with open(os.path.join(out_dir, "gen_meta.json"), "w", encoding="utf-8") as jf:
-                    json.dump(meta, jf, ensure_ascii=False, indent=2)
+                    # Save config + meta (without vector tensor)
+                    cfg_path = os.path.join(out_dir, "config.json")
+                    cfg_to_save = dict(gen_cfg); cfg_to_save.pop("steering_vector", None)
+                    with open(cfg_path, "w", encoding="utf-8") as jf:
+                        json.dump(cfg_to_save, jf, ensure_ascii=False, indent=2)
+
+                    meta = {
+                        "run_ts": run_ts,
+                        "prompt": {"era": era, "composer": prompt_composer, "genre": genre},
+                        "steering": {"combo": combo, "combo_tag": combo_tag, "layer": layer, "coeff": float(coeff)},
+                        "embedding_file": embedding_path,
+                        "sample_index": sample_idx,
+                        "total_samples": samples_per_group,
+                    }
+                    with open(os.path.join(out_dir, "gen_meta.json"), "w", encoding="utf-8") as jf:
+                        json.dump(meta, jf, ensure_ascii=False, indent=2)
 
 
 # ========= CLI =========
@@ -493,6 +540,8 @@ def main():
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--use-text-embedding", action="store_true", help="Use text-based embeddings if available")
     ap.add_argument("--abc-protected", action="store_true", help="Protect ABC syntax during generation")
+    ap.add_argument("--samples-per-group", type=int, default=1, help="Number of samples to generate per configuration (default: 1)")
+    ap.add_argument("--use-cache", action="store_true", default=True, help="Use KV cache for faster generation (default: True)")
     args = ap.parse_args()
 
     run_cross_composer_steering(
@@ -506,7 +555,9 @@ def main():
         consumers=["abc","xml"],
         seed=args.seed,
         abc_protected=args.abc_protected,
-        use_text_embedding=args.use_text_embedding
+        use_text_embedding=args.use_text_embedding,
+        samples_per_group=args.samples_per_group,
+        use_cache=args.use_cache
     )
 
 if __name__ == "__main__":

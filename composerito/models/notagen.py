@@ -232,22 +232,30 @@ class PatchLevelDecoder(PreTrainedModel):
 
     def forward(self,
                 patches: torch.Tensor,
-                masks=None) -> torch.Tensor:
+                masks=None,
+                past_key_values=None,
+                use_cache=False) -> torch.Tensor:
         """
         The forward pass of the patch-level decoder model.
         :param patches: the patches to be encoded
         :param masks: the masks for the patches
-        :return: the encoded patches
+        :param past_key_values: cached key-value pairs from previous steps
+        :param use_cache: whether to return updated cache
+        :return: the encoded patches (and optionally past_key_values)
         """
         patches = torch.nn.functional.one_hot(patches, num_classes=128).to(self.dtype)
         patches = patches.reshape(len(patches), -1, PATCH_SIZE * (128))
         patches = self.patch_embedding(patches.to(self.device))
 
         if masks==None:
-            return self.base(inputs_embeds=patches)
+            return self.base(inputs_embeds=patches, 
+                           past_key_values=past_key_values,
+                           use_cache=use_cache)
         else:
             return self.base(inputs_embeds=patches,
-                             attention_mask=masks)
+                           attention_mask=masks,
+                           past_key_values=past_key_values,
+                           use_cache=use_cache)
 
 
 class CharLevelDecoder(PreTrainedModel):
@@ -330,6 +338,48 @@ class CharLevelDecoder(PreTrainedModel):
         probs = torch.nn.functional.softmax(outputs.logits.squeeze(0)[-1], dim=-1)
 
         return probs
+    
+    def generate_with_cache(self,
+                           encoded_patch: torch.Tensor,   # [hidden_size]
+                           tokens: torch.Tensor,          # [seq_len]
+                           past_key_values=None):
+        """
+        KV-cached generation for faster inference.
+        :param encoded_patch: the encoded patch
+        :param tokens: already generated tokens in the patch
+        :param past_key_values: cached key-value pairs from previous steps
+        :return: (probability distribution of next token, updated past_key_values)
+        """
+        encoded_patch = encoded_patch.reshape(1, 1, -1) # [1, 1, hidden_size]
+        tokens = tokens.reshape(1, -1)
+
+        if past_key_values is None:
+            # First step: process all tokens including the encoded patch
+            # Get input embeddings
+            token_embeds = torch.nn.functional.embedding(tokens, self.base.transformer.wte.weight)
+            
+            # Concatenate the encoded patch with the input embeddings
+            inputs_embeds = torch.cat((encoded_patch, token_embeds[:,1:,:]), dim=1)
+            
+            # Get output from model with cache
+            outputs = self.base(inputs_embeds=inputs_embeds, use_cache=True)
+            
+        else:
+            # Subsequent steps: only process the last token
+            last_token = tokens[:, -1:]  # [1, 1]
+            last_token_embed = torch.nn.functional.embedding(last_token, self.base.transformer.wte.weight)
+            
+            # Get output from model with past key values
+            outputs = self.base(
+                inputs_embeds=last_token_embed,
+                past_key_values=past_key_values,
+                use_cache=True
+            )
+        
+        # Get probabilities of next token
+        probs = torch.nn.functional.softmax(outputs.logits.squeeze(0)[-1], dim=-1)
+        
+        return probs, outputs.past_key_values
 
 def safe_normalize_probs(probs):
     epsilon = 1e-12
@@ -359,6 +409,13 @@ class NotaGenLMHeadModel(PreTrainedModel):
         self.eos_token_id = 2
         self.patch_level_decoder = PatchLevelDecoder(encoder_config)
         self.char_level_decoder = CharLevelDecoder(decoder_config)
+        
+        # KV cache for patch-level generation
+        self.patch_cache = {
+            'encoded_patches': None,  # 缓存已编码的patches
+            'past_key_values': None,  # patch-level decoder的KV cache
+            'cache_length': 0         # 当前缓存长度
+        }
 
     def forward(self,
                 patches: torch.Tensor,
@@ -384,15 +441,28 @@ class NotaGenLMHeadModel(PreTrainedModel):
                  patches: torch.Tensor,
                  top_k=0,
                  top_p=1,
-                 temperature=1.0):
+                 temperature=1.0,
+                 use_cache=True):
         """
         The generate function for generating patches based on patches.
         :param patches: the patches to be encoded
         :param top_k: the top k for sampling
         :param top_p: the top p for sampling
         :param temperature: the temperature for sampling
+        :param use_cache: whether to use KV cache for acceleration
         :return: the generated patches
         """
+        if use_cache:
+            return self.generate_with_cache(patches, top_k, top_p, temperature)
+        else:
+            return self.generate_legacy(patches, top_k, top_p, temperature)
+    
+    def generate_legacy(self,
+                       patches: torch.Tensor,
+                       top_k=0,
+                       top_p=1,
+                       temperature=1.0):
+        """Legacy generation method without cache (original implementation)."""
         if patches.shape[-1] % PATCH_SIZE != 0:
             tokens = patches[:,:,-(patches.shape[-1]%PATCH_SIZE):].squeeze(0, 1)
             tokens = torch.cat((torch.tensor([self.bos_token_id], device=self.device), tokens), dim=-1)
@@ -421,4 +491,91 @@ class NotaGenLMHeadModel(PreTrainedModel):
                 tokens = torch.cat((tokens, torch.tensor([token], device=self.device)), dim=0)
         
         return generated_patch
+    
+    def generate_with_cache(self,
+                           patches: torch.Tensor,
+                           top_k=0,
+                           top_p=1,
+                           temperature=1.0):
+        """
+        KV-cached generation for faster inference.
+        支持patch级别和char级别的双重缓存。
+        """
+        if patches.shape[-1] % PATCH_SIZE != 0:
+            tokens = patches[:,:,-(patches.shape[-1]%PATCH_SIZE):].squeeze(0, 1)
+            tokens = torch.cat((torch.tensor([self.bos_token_id], device=self.device), tokens), dim=-1)
+            patches = patches[:,:,:-(patches.shape[-1]%PATCH_SIZE)]
+        else:
+            tokens =  torch.tensor([self.bos_token_id], device=self.device)
+
+        patches = patches.reshape(len(patches), -1, PATCH_SIZE) # [bs, seq, patch_size]
+        
+        # 检查是否可以使用patch级别的缓存
+        current_patch_count = patches.shape[1]
+        if (self.patch_cache['encoded_patches'] is not None and 
+            self.patch_cache['cache_length'] == current_patch_count - 1):
+            # 只需要编码最后一个patch
+            last_patch = patches[:, -1:, :]  # [bs, 1, patch_size]
+            with torch.no_grad():
+                outputs = self.patch_level_decoder(
+                    last_patch, 
+                    past_key_values=self.patch_cache['past_key_values'],
+                    use_cache=True
+                )
+                new_encoded_patch = outputs["last_hidden_state"]  # [bs, 1, hidden_size]
+                
+                # 更新缓存
+                self.patch_cache['encoded_patches'] = torch.cat([
+                    self.patch_cache['encoded_patches'], 
+                    new_encoded_patch
+                ], dim=1)
+                self.patch_cache['past_key_values'] = outputs.get("past_key_values")
+                self.patch_cache['cache_length'] = current_patch_count
+                
+                encoded_patches = self.patch_cache['encoded_patches']
+        else:
+            # 重新计算所有patches并重置缓存
+            with torch.no_grad():
+                outputs = self.patch_level_decoder(patches, use_cache=True)
+                encoded_patches = outputs["last_hidden_state"]  # [bs, seq, hidden_size]
+                
+                # 更新缓存
+                self.patch_cache['encoded_patches'] = encoded_patches
+                self.patch_cache['past_key_values'] = outputs.get("past_key_values")
+                self.patch_cache['cache_length'] = current_patch_count
+        
+        generated_patch = []
+        
+        # Initialize cache for char-level decoder
+        char_past_key_values = None
+        
+        while True:
+            # Use cached generation for char-level decoder
+            prob, char_past_key_values = self.char_level_decoder.generate_with_cache(
+                encoded_patches[0][-1], tokens, past_key_values=char_past_key_values
+            )
+            prob = prob.cpu().detach().numpy()  # [128]
+            prob = safe_normalize_probs(prob)
+            prob = top_k_sampling(prob, top_k=top_k, return_probs=True) # [128]
+            prob = safe_normalize_probs(prob)
+            prob = top_p_sampling(prob, top_p=top_p, return_probs=True) # [128]
+            prob = safe_normalize_probs(prob)
+            token = temperature_sampling(prob, temperature=temperature) # int
+            char = chr(token)
+            generated_patch.append(token)
+
+            if len(tokens) >= PATCH_SIZE:# or token == self.eos_token_id:
+                break
+            else:
+                tokens = torch.cat((tokens, torch.tensor([token], device=self.device)), dim=0)
+        
+        return generated_patch
+    
+    def clear_cache(self):
+        """清除所有缓存，在新的序列开始时调用"""
+        self.patch_cache = {
+            'encoded_patches': None,
+            'past_key_values': None,
+            'cache_length': 0
+        }
     

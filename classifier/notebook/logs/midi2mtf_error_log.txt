@@ -1,0 +1,20 @@
+/deepfreeze/xunyijiang/data/musicdata/musicnet_midis/musicnet_midis_m3/Bach/2305_prelude14.mid no MTrk header at start of track
+/deepfreeze/xunyijiang/data/musicdata/musicnet_midis/musicnet_midis_m3/Bach/2292_prelude19.mid 
+/deepfreeze/xunyijiang/data/musicdata/musicnet_midis/musicnet_midis_m3/Bach/2310_prelude15.mid data byte must be in range 0..127
+/deepfreeze/xunyijiang/data/musicdata/musicnet_midis/musicnet_midis_m3/Bach/2227_fugue6.mid data byte must be in range 0..127
+/deepfreeze/xunyijiang/data/musicdata/musicnet_midis/musicnet_midis_m3/Bach/2194_prelude13.mid data byte must be in range 0..127
+/deepfreeze/xunyijiang/data/musicdata/musicnet_midis/musicnet_midis_m3/Bach/2230_prelude20.mid data byte must be in range 0..127
+/deepfreeze/xunyijiang/data/musicdata/musicnet_midis/musicnet_midis_m3/Bach/2211_fugue12.mid no MTrk header at start of track
+/deepfreeze/xunyijiang/data/musicdata/musicnet_midis/musicnet_midis_m3/Bach/2230_prelude20.mid data byte must be in range 0..127
+/deepfreeze/xunyijiang/data/musicdata/musicnet_midis/musicnet_midis_m3/Bach/2310_prelude15.mid data byte must be in range 0..127
+/deepfreeze/xunyijiang/data/musicdata/musicnet_midis/musicnet_midis_m3/Bach/2194_prelude13.mid data byte must be in range 0..127
+/deepfreeze/xunyijiang/data/musicdata/musicnet_midis/musicnet_midis_m3/Bach/2227_fugue6.mid data byte must be in range 0..127
+/deepfreeze/xunyijiang/data/musicdata/musicnet_midis/musicnet_midis_m3/Bach/2292_prelude19.mid 
+/deepfreeze/xunyijiang/data/musicdata/musicnet_midis/musicnet_midis_m3/Bach/2211_fugue12.mid no MTrk header at start of track
+/deepfreeze/xunyijiang/data/musicdata/musicnet_midis/musicnet_midis_m3/Bach/2305_prelude14.mid no MTrk header at start of track
+/deepfreeze/xunyijiang/data/musicdata/midi-classical-music/composer_data/Beethoven/beethoven-anhang_14_3.mid Could not decode key with 3 flats and mode 255
+/deepfreeze/xunyijiang/data/musicdata/midi-classical-music/composer_data/Mozart/mozart-piano_sonatas-nueva_carpeta-k281_piano_sonata_n03_3mov.mid Could not decode key with 2 flats and mode 2
+/deepfreeze/xunyijiang/data/musicdata/midi-classical-music/composer_data/Rachmaninoff/rachmaninov-prelude_op32_n2.mid MThd not found. Probably not a MIDI file
+/deepfreeze/xunyijiang/data/musicdata/midi-classical-music/composer_data/Rachmaninoff/rachmaninov-prelude_op32_n1_.mid MThd not found. Probably not a MIDI file
+/deepfreeze/xunyijiang/data/musicdata/midi-classical-music/composer_data/Rachmaninoff/rachmaninov-prelude_op32_n5_.mid MThd not found. Probably not a MIDI file
+/deepfreeze/xunyijiang/data/musicdata/midi-classical-music/composer_data/Rachmaninoff/rachmaninov-prelude_op32_n3.mid MThd not found. Probably not a MIDI file

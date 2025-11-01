@@ -3,11 +3,17 @@ import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
 
 class ChatMusicianLM:
-    def __init__(self, model_id="m-a-p/ChatMusician", dtype=torch.float16, device_map="cuda"):
+    def __init__(self, model_id="m-a-p/ChatMusician", dtype=torch.float16, device="cuda"):
         self.tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
+        
+        # 不使用 device_map，改为手动指定设备
         self.model = AutoModelForCausalLM.from_pretrained(
-            model_id, torch_dtype=dtype, device_map=device_map, trust_remote_code=True
+            model_id, torch_dtype=dtype, trust_remote_code=True
         ).eval()
+        
+        # 手动移动到指定设备
+        if device and torch.cuda.is_available():
+            self.model = self.model.to(device)
 
     @property
     def device(self):

@@ -1,0 +1,62 @@
+{
+  "Bach": [
+    "%Baroque\n%Bach, Johann Sebastian\n%Orchestral\n%end\n",
+    "%Baroque\n%Bach, Johann Sebastian\n%Keyboard\n%end\n",
+    "%Baroque\n%Bach, Johann Sebastian\n%Chamber\n%end\n"
+  ],
+  "Beethoven": [
+    "%Classical\n%Beethoven, Ludwig van\n%Orchestral\n%end\n",
+    "%Classical\n%Beethoven, Ludwig van\n%Keyboard\n%end\n",
+    "%Classical\n%Beethoven, Ludwig van\n%Chamber\n%end\n"
+  ],
+  "Chopin": [
+    "%Romantic\n%Chopin, Frederic\n%Orchestral\n%end\n",
+    "%Romantic\n%Chopin, Frederic\n%Keyboard\n%end\n",
+    "%Romantic\n%Chopin, Frederic\n%Chamber\n%end\n"
+  ],
+  "Debussy": [
+    "%Impressionist\n%Debussy, Claude\n%Orchestral\n%end\n",
+    "%Impressionist\n%Debussy, Claude\n%Keyboard\n%end\n",
+    "%Impressionist\n%Debussy, Claude\n%Chamber\n%end\n"
+  ],
+  "Haydn": [
+    "%Classical\n%Haydn, Joseph\n%Orchestral\n%end\n",
+    "%Classical\n%Haydn, Joseph\n%Keyboard\n%end\n",
+    "%Classical\n%Haydn, Joseph\n%Chamber\n%end\n"
+  ],
+  "Liszt": [
+    "%Romantic\n%Liszt, Franz\n%Orchestral\n%end\n",
+    "%Romantic\n%Liszt, Franz\n%Keyboard\n%end\n",
+    "%Romantic\n%Liszt, Franz\n%Chamber\n%end\n"
+  ],
+  "Mozart": [
+    "%Classical\n%Mozart, Wolfgang Amadeus\n%Orchestral\n%end\n",
+    "%Classical\n%Mozart, Wolfgang Amadeus\n%Keyboard\n%end\n",
+    "%Classical\n%Mozart, Wolfgang Amadeus\n%Chamber\n%end\n"
+  ],
+  "Rachmaninoff": [
+    "%Romantic\n%Rachmaninoff, Sergei\n%Orchestral\n%end\n",
+    "%Romantic\n%Rachmaninoff, Sergei\n%Keyboard\n%end\n",
+    "%Romantic\n%Rachmaninoff, Sergei\n%Chamber\n%end\n"
+  ],
+  "Ravel": [
+    "%Impressionist\n%Ravel, Maurice\n%Orchestral\n%end\n",
+    "%Impressionist\n%Ravel, Maurice\n%Keyboard\n%end\n",
+    "%Impressionist\n%Ravel, Maurice\n%Chamber\n%end\n"
+  ],
+  "Schubert": [
+    "%Romantic\n%Schubert, Franz\n%Orchestral\n%end\n",
+    "%Romantic\n%Schubert, Franz\n%Keyboard\n%end\n",
+    "%Romantic\n%Schubert, Franz\n%Chamber\n%end\n"
+  ],
+  "Schumann": [
+    "%Romantic\n%Schumann, Robert\n%Orchestral\n%end\n",
+    "%Romantic\n%Schumann, Robert\n%Keyboard\n%end\n",
+    "%Romantic\n%Schumann, Robert\n%Chamber\n%end\n"
+  ],
+  "Scriabin": [
+    "%Late Romantic\n%Scriabin, Aleksandr\n%Orchestral\n%end\n",
+    "%Late Romantic\n%Scriabin, Aleksandr\n%Keyboard\n%end\n",
+    "%Late Romantic\n%Scriabin, Aleksandr\n%Chamber\n%end\n"
+  ]
+}

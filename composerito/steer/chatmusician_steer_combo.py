@@ -62,12 +62,13 @@ def extract_composer_from_prompt(prompt: str) -> str:
 # ========= IO layout =========
 def _make_dirs(output_root: str, run_ts: str, prompt_composer: str,
                steer_name: str, alpha: float, strength: float,
-               max_new: int, layer: int) -> str:
+               max_new: int, layer: int, sample_idx: int = 0) -> str:
     """Create output directory structure."""
     cdir = f"composer={prompt_composer}"
     sdir = f"steer_by_{steer_name.replace(' ', '_')}"
     kdir = f"L{layer}_a{alpha}_s{strength}_maxnew{max_new}"
-    out_dir = os.path.join(output_root, run_ts, cdir, sdir, kdir)
+    sample_dir = f"sample_{sample_idx:03d}" if sample_idx > 0 else "sample_000"
+    out_dir = os.path.join(output_root, run_ts, cdir, sdir, kdir, sample_dir)
     os.makedirs(out_dir, exist_ok=True)
     return out_dir
 
@@ -262,6 +263,8 @@ def run_chatmusician_combo_steering(
     strength: float = 1.0,
     max_new: int = 1024,
     seed: Optional[int] = None,
+    samples_per_group: int = 1,
+    use_cache: bool = True,
 ) -> None:
     """
     Run ChatMusician combo steering experiment.
@@ -302,82 +305,90 @@ def run_chatmusician_combo_steering(
             steer_vec, combo_tag = combo_vecs[combo]
 
             for alpha in alphas:
-                print(f"  Combo: {combo_tag}, alpha={alpha}")
-                out_dir = _make_dirs(
-                    output_root, run_ts, prompt_composer, combo_tag,
-                    alpha, strength, max_new, layer
-                )
+                for sample_idx in range(samples_per_group):
+                    print(f"  Generating sample {sample_idx + 1}/{samples_per_group} for combo: {combo_tag} (alpha={alpha})")
+                    
+                    out_dir = _make_dirs(
+                        output_root, run_ts, prompt_composer, combo_tag,
+                        alpha, strength, max_new, layer, sample_idx
+                    )
 
-                # PID file
-                with open(os.path.join(out_dir, "pid.txt"), "w") as f:
-                    f.write(str(os.getpid()))
+                    # PID file
+                    with open(os.path.join(out_dir, "pid.txt"), "w") as f:
+                        f.write(str(os.getpid()))
 
-                # Install activation addition
-                ctrl = install_activation_addition(
-                    cm.model,
-                    layer_idx=layer,
-                    steer_vec=steer_vec,
-                    alpha=alpha,
-                    normalize="match",
-                    position="last"
-                )
+                    # Install activation addition
+                    ctrl = install_activation_addition(
+                        cm.model,
+                        layer_idx=layer,
+                        steer_vec=steer_vec,
+                        alpha=alpha,
+                        normalize="match",
+                        position="last"
+                    )
 
-                gen_cfg = {
-                    "temperature": 0.2,
-                    "top_k": 40,
-                    "top_p": 0.9,
-                    "repetition_penalty": 1.1,
-                    "max_new_tokens": max_new,
-                    "steering_strength": strength,
-                    "eos_token_id": cm.tokenizer.eos_token_id,
-                }
+                    # Use different seed for each sample to ensure variety
+                    current_seed = seed + sample_idx if seed is not None else None
 
-                # File naming with deduplication
-                base = f"generated_{prompt_composer}"
-                if seed is not None:
-                    abc_file = os.path.join(out_dir, f"{base}_seed{seed}")
-                else:
-                    abc_file = os.path.join(out_dir, base)
-                    idx = 1
-                    while os.path.exists(abc_file + ".abc"):
-                        idx += 1
-                        abc_file = os.path.join(out_dir, f"{base}_{idx:02d}")
-                xml_file = abc_file + ".xml"
-
-                consumers = [CustomABCWriter(abc_file), CustomXMLConverter(xml_file)]
-                orch = GenerationOrchestrator(consumers)
-                producer = create_producer_chatmusician(cm, prompt_text, ctrl, gen_cfg)
-
-                try:
-                    meta = {
-                        "composer": f"ChatMusician|{combo_tag}",
-                        "prompt_composer": prompt_composer,
-                        "combo": combo,
-                        **gen_cfg,
-                        "device": device_str
+                    gen_cfg = {
+                        "temperature": 0.2,
+                        "top_k": 40,
+                        "top_p": 0.9,
+                        "repetition_penalty": 1.1,
+                        "max_new_tokens": max_new,
+                        "steering_strength": strength,
+                        "eos_token_id": cm.tokenizer.eos_token_id,
+                        "use_cache": use_cache,
                     }
-                    orch.run_generation(producer, meta)
-                    print("    ✓ Success")
-                except Exception as e:
-                    print(f"    ✗ Error: {e}")
-                finally:
-                    if hasattr(ctrl, "remove"):
-                        try:
-                            ctrl.remove()
-                        except Exception:
-                            pass
 
-                # Save metadata
-                try:
-                    with open(os.path.join(out_dir, "gen_meta.json"), "w") as jf:
-                        json.dump({
-                            "run_ts": run_ts,
-                            "prompt": {"composer": prompt_composer, "text": prompt_text},
-                            "steering": {"combo": combo, "combo_tag": combo_tag, "layer": layer, "alpha": float(alpha)},
-                            "vectors_file": vectors_path,
-                        }, jf, ensure_ascii=False, indent=2)
-                except Exception as e:
-                    print(f"[WARN] Failed to write meta: {e}")
+                    # File naming with deduplication
+                    base = f"generated_{prompt_composer}"
+                    if current_seed is not None:
+                        abc_file = os.path.join(out_dir, f"{base}_seed{current_seed}")
+                    else:
+                        abc_file = os.path.join(out_dir, base)
+                        idx = 1
+                        while os.path.exists(abc_file + ".abc"):
+                            idx += 1
+                            abc_file = os.path.join(out_dir, f"{base}_{idx:02d}")
+                    xml_file = abc_file + ".xml"
+
+                    consumers = [CustomABCWriter(abc_file), CustomXMLConverter(xml_file)]
+                    orch = GenerationOrchestrator(consumers)
+                    producer = create_producer_chatmusician(cm, prompt_text, ctrl, gen_cfg)
+
+                    try:
+                        meta = {
+                            "composer": f"ChatMusician|{combo_tag}",
+                            "prompt_composer": prompt_composer,
+                            "combo": combo,
+                            **gen_cfg,
+                            "device": device_str
+                        }
+                        orch.run_generation(producer, meta)
+                        print(f"    ✓ Sample {sample_idx + 1} generated successfully")
+                    except Exception as e:
+                        print(f"    ✗ Sample {sample_idx + 1} failed: {e}")
+                    finally:
+                        if hasattr(ctrl, "remove"):
+                            try:
+                                ctrl.remove()
+                            except Exception:
+                                pass
+
+                    # Save metadata
+                    try:
+                        with open(os.path.join(out_dir, "gen_meta.json"), "w") as jf:
+                            json.dump({
+                                "run_ts": run_ts,
+                                "prompt": {"composer": prompt_composer, "text": prompt_text},
+                                "steering": {"combo": combo, "combo_tag": combo_tag, "layer": layer, "alpha": float(alpha)},
+                                "vectors_file": vectors_path,
+                                "sample_index": sample_idx,
+                                "total_samples": samples_per_group,
+                            }, jf, ensure_ascii=False, indent=2)
+                    except Exception as e:
+                        print(f"[WARN] Failed to write meta: {e}")
 
     print("\n✅ All done")
 
@@ -395,6 +406,8 @@ def main():
     ap.add_argument("--strength", type=float, default=1.0)
     ap.add_argument("--max-new", type=int, default=1024)
     ap.add_argument("--seed", type=int, default=None)
+    ap.add_argument("--samples-per-group", type=int, default=1, help="Number of samples to generate per configuration (default: 1)")
+    ap.add_argument("--use-cache", action="store_true", default=True, help="Use KV cache for faster generation (default: True)")
     args = ap.parse_args()
 
     run_chatmusician_combo_steering(
@@ -408,6 +421,8 @@ def main():
         strength=args.strength,
         max_new=args.max_new,
         seed=args.seed,
+        samples_per_group=args.samples_per_group,
+        use_cache=args.use_cache,
     )
 
 if __name__ == "__main__":

@@ -147,12 +147,18 @@ def extract_m3_embedding(model, patchilizer, device, abc_text: str) -> Optional[
 
 def find_abc_files(run_dir: str, use_c2=False) -> list:
     """Find all ABC files in the run directory with structured paths"""
-    # Try multiple patterns to find ABC files
+    # Try multiple patterns to find ABC files (including sample_* subdirectories)
     patterns = [
+        # Original patterns
         os.path.join(run_dir, "composer=*/instrumental_*/steer_by_*/*/*/*.abc"),
         os.path.join(run_dir, "composer=*/instrumental_*/*/*/*.abc"),
+        os.path.join(run_dir, "composer=*/instrumental_*/*/*/*/*.abc"),
         os.path.join(run_dir, "composer=*/instrumental_*/steer_by_*/*/*.abc"),
-        os.path.join(run_dir, "composer=*/instrumental_*/*/*.abc")
+        os.path.join(run_dir, "composer=*/instrumental_*/*/*.abc"),
+        # New patterns for sample_* subdirectories
+        os.path.join(run_dir, "composer=*/instrumental_*/steer_by_*/*/sample_*/*.abc"),
+        os.path.join(run_dir, "composer=*/instrumental_*/*/sample_*/*.abc"),
+        os.path.join(run_dir, "composer=*/instrumental_*/*/*/sample_*/*.abc")
     ]
     
     abc_files = []

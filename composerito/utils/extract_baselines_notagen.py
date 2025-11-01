@@ -34,7 +34,7 @@ def load_vec(fp: str, layer: Optional[int]) -> Optional[np.ndarray]:
         if fp.endswith(".npy"):
             v = np.load(fp).reshape(-1)
             return v
-        blob = torch.load(fp, map_location="cpu")
+        blob = torch.load(fp, map_location="cpu", weights_only=False)
         if isinstance(blob, dict):
             if layer is not None:
                 lk = f"layer{layer}"
@@ -153,17 +153,33 @@ def extract_baselines(
                 if not os.path.isdir(d):
                     continue
                 
-                # Find embedding files
-                if use_clap:
-                    files = list_files([os.path.join(d, "*.clap.pth")])
+                # Check for sample subdirectories (sample_000, sample_001, etc.)
+                sample_dirs = glob.glob(os.path.join(d, "sample_*"))
+                if sample_dirs:
+                    # Process each sample directory
+                    for sample_dir in sample_dirs:
+                        if use_clap:
+                            files = list_files([os.path.join(sample_dir, "*.clap.pth")])
+                        else:
+                            files = list_files([os.path.join(sample_dir, "m3_*.pth")])
+                        
+                        for f in files:
+                            v = load_vec(f, layer)
+                            if v is not None and np.all(np.isfinite(v)):
+                                vecs.append(l2norm(v))
+                                print(f"      ✓ Loaded: {Path(sample_dir).name}/{Path(f).name}")
                 else:
-                    files = list_files([os.path.join(d, "m3_*.pth")])
-                
-                for f in files:
-                    v = load_vec(f, layer)
-                    if v is not None and np.all(np.isfinite(v)):
-                        vecs.append(l2norm(v))
-                        print(f"      ✓ Loaded: {Path(f).name}")
+                    # Original logic: look directly in the coefficient directory
+                    if use_clap:
+                        files = list_files([os.path.join(d, "*.clap.pth")])
+                    else:
+                        files = list_files([os.path.join(d, "m3_*.pth")])
+                    
+                    for f in files:
+                        v = load_vec(f, layer)
+                        if v is not None and np.all(np.isfinite(v)):
+                            vecs.append(l2norm(v))
+                            print(f"      ✓ Loaded: {Path(f).name}")
             
             if not vecs:
                 print(f"    [WARN] No valid embeddings found for {composer}/{instrument}")

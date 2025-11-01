@@ -45,7 +45,7 @@ def load_vec(fp: str, layer: Optional[int]) -> Optional[np.ndarray]:
     try:
         if fp.endswith(".npy"):
             v = np.load(fp).reshape(-1); return v
-        blob = torch.load(fp, map_location="cpu")
+        blob = torch.load(fp, map_location="cpu", weights_only=False)
         if isinstance(blob, dict):
             if layer is not None:
                 lk = f"layer{layer}"
@@ -84,18 +84,34 @@ def find_prompt_folders(run_dir: str, targets: List[str]) -> Dict[str, Dict]:
     return out
 
 def load_mean_vec_from_dir(dirpath: str, layer: Optional[int], use_clap: bool = False) -> Optional[np.ndarray]:
-    if use_clap:
-        files = list_files([os.path.join(dirpath,"*.clap.pth")])
-    else:
-        files = list_files([os.path.join(dirpath,"c2_*.pth")])
+    files = []
     
-    vecs=[]
+    # Check for sample_* subdirectories first
+    sample_dirs = glob.glob(os.path.join(dirpath, "sample_*"))
+    if sample_dirs:
+        # Process each sample directory
+        for sample_dir in sample_dirs:
+            if use_clap:
+                files.extend(list_files([os.path.join(sample_dir, "*.clap.pth")]))
+            else:
+                files.extend(list_files([os.path.join(sample_dir, "m3_*.pth")]))
+    else:
+        # Original logic: look directly in the given directory
+        if use_clap:
+            files = list_files([os.path.join(dirpath, "*.clap.pth")])
+        else:
+            files = list_files([os.path.join(dirpath, "m3_*.pth")])
+    
+    vecs = []
     for f in files:
         v = load_vec(f, layer)
         if v is not None and np.all(np.isfinite(v)):
             vecs.append(l2norm(v))
-    if not vecs: return None
-    return l2norm(np.stack(vecs,0).mean(0))
+    
+    if not vecs: 
+        return None
+    
+    return l2norm(np.stack(vecs, 0).mean(0))
 
 def load_baselines(run_dir: str, instrument: str, targets: List[str],
                    layer: Optional[int], strategy: str="any", use_clap: bool = False) -> Dict[str,np.ndarray]:
@@ -270,7 +286,7 @@ def eval_one_vs_all(run_dir: str, instrument: str, targets: Optional[List[str]],
     print(f"\n[DEBUG] Scanning for embeddings:")
     print(f"  - Instrument: {instrument}")
     print(f"  - Coefficients: {coefs}")
-    print(f"  - File pattern: {'*.clap.pth' if use_clap else 'c2*.pth'}")
+    print(f"  - File pattern: {'*.clap.pth' if use_clap else 'm3*.pth'}")
     print(f"  - Steering composers: {len(steer_composers)}")
     
     file_count = 0
@@ -314,29 +330,79 @@ def eval_one_vs_all(run_dir: str, instrument: str, targets: Optional[List[str]],
                         print(f"[DEBUG] {comp_name}/{steer_dir_name}: coef {k} not found, have: {actual_coefs[:3]}")
                     continue
                 
-                gen_files = []
-                if use_clap:
-                    gen_files = list_files([os.path.join(coef_dir,"*.clap.pth")])
-                else:
-                    gen_files = list_files([os.path.join(coef_dir,"c2_*.pth")])
+                # Check for sample_* subdirectories vs direct files
+                sample_dirs = glob.glob(os.path.join(coef_dir, "sample_*"))
                 
-                if not gen_files:
-                    # DEBUG: Show what files are in the directory
-                    all_files = os.listdir(coef_dir) if os.path.isdir(coef_dir) else []
-                    if all_files:
-                        print(f"[DEBUG] {comp_name}/{steer_dir_name}/{k}: no matching files, have: {all_files[:3]}")
-                    continue
-                
-                file_count += len(gen_files)
-                dirs_with_files += 1
-                print(f"[DEBUG] Found {len(gen_files)} files in {comp_name}/{steer_dir_name}/{k}")
-                
-                for f in gen_files:
-                    v = load_vec(f, layer)
-                    if v is None: continue
-                    v = l2norm(v)
-                    sims = [cosine(v, basemap[L]) for L in labels]
+                if sample_dirs:
+                    # NEW STRUCTURE: Process both individual samples and their average
+                    print(f"[DEBUG] Found {len(sample_dirs)} sample subdirectories in {comp_name}/{steer_dir_name}/{k}")
                     
+                    # Collect all individual embeddings
+                    all_embeddings = []
+                    individual_files = []
+                    
+                    for sample_dir in sample_dirs:
+                        if use_clap:
+                            files = list_files([os.path.join(sample_dir, "*.clap.pth")])
+                        else:
+                            files = list_files([os.path.join(sample_dir, "m3_*.pth")])
+                        
+                        for f in files:
+                            v = load_vec(f, layer)
+                            if v is not None and np.all(np.isfinite(v)):
+                                all_embeddings.append(l2norm(v))
+                                individual_files.append(f)
+                    
+                    if not all_embeddings:
+                        print(f"[DEBUG] {comp_name}/{steer_dir_name}/{k}: no valid embeddings in sample subdirectories")
+                        continue
+                    
+                    file_count += len(individual_files)
+                    dirs_with_files += 1
+                    
+                    # 1. Add individual sample records (preserving original behavior)
+                    for i, (v, f) in enumerate(zip(all_embeddings, individual_files)):
+                        sims = [cosine(v, basemap[L]) for L in labels]
+                        label2sim = dict(zip(labels, sims))
+                        
+                        sim_target = np.nan
+                        sim_prompt = label2sim.get(prompt_comp, np.nan)
+                        
+                        if "__" in steer_name or "-" in steer_name:
+                            rank_target = np.nan
+                            margin = np.nan
+                            is_top1 = 0
+                        else:
+                            sim_target = label2sim.get(short_name(steer_name), np.nan)
+                            order = np.argsort(-np.asarray(sims))
+                            ranks = {labels[i]: (r+1) for r,i in enumerate(order)}
+                            rank_target = ranks.get(short_name(steer_name), np.nan)
+                            skey = short_name(steer_name)
+                            margin = sim_target - max([label2sim[L] for L in labels if L!=skey], default=np.nan)
+                            is_top1 = int(rank_target==1) if np.isfinite(rank_target) else 0
+                        
+                        order = np.argsort(-np.asarray(sims))
+                        ranks = {labels[i]: (r+1) for r,i in enumerate(order)}
+                        rank_prompt = ranks.get(prompt_comp, np.nan)
+                        
+                        rows.append({
+                            "prompt": prompt_comp,
+                            "steer": steer_name,
+                            "coef": str(k),
+                            "file": os.path.basename(f),
+                            **{f"sim_{L}": label2sim[L] for L in labels},
+                            "sim_target": sim_target,
+                            "sim_prompt": sim_prompt,
+                            "delta_sc": sim_target - sim_prompt,
+                            "margin_s_vs_next": margin,
+                            "rank_s": rank_target,
+                            "rank_c": rank_prompt,
+                            "is_top1_s": is_top1,
+                        })
+                    
+                    # 2. Add averaged record (new functionality)
+                    mean_vec = l2norm(np.stack(all_embeddings, 0).mean(0))
+                    sims = [cosine(mean_vec, basemap[L]) for L in labels]
                     label2sim = dict(zip(labels, sims))
                     
                     sim_target = np.nan
@@ -363,7 +429,7 @@ def eval_one_vs_all(run_dir: str, instrument: str, targets: Optional[List[str]],
                         "prompt": prompt_comp,
                         "steer": steer_name,
                         "coef": str(k),
-                        "file": f,
+                        "file": f"AVERAGED_from_{len(all_embeddings)}_samples",
                         **{f"sim_{L}": label2sim[L] for L in labels},
                         "sim_target": sim_target,
                         "sim_prompt": sim_prompt,
@@ -373,13 +439,73 @@ def eval_one_vs_all(run_dir: str, instrument: str, targets: Optional[List[str]],
                         "rank_c": rank_prompt,
                         "is_top1_s": is_top1,
                     })
+                    
+                else:
+                    # OLD STRUCTURE: Direct files in coefficient directory
+                    if use_clap:
+                        gen_files = list_files([os.path.join(coef_dir, "*.clap.pth")])
+                    else:
+                        gen_files = list_files([os.path.join(coef_dir, "m3_*.pth")])
+                    
+                    if not gen_files:
+                        print(f"[DEBUG] {comp_name}/{steer_dir_name}/{k}: no embedding files found")
+                        continue
+                    
+                    file_count += len(gen_files)
+                    dirs_with_files += 1
+                    print(f"[DEBUG] Found {len(gen_files)} files directly in {comp_name}/{steer_dir_name}/{k}")
+                    
+                    # Process each file individually (original behavior)
+                    for f in gen_files:
+                        v = load_vec(f, layer)
+                        if v is None or not np.all(np.isfinite(v)):
+                            continue
+                        
+                        v = l2norm(v)
+                        sims = [cosine(v, basemap[L]) for L in labels]
+                        label2sim = dict(zip(labels, sims))
+                        
+                        sim_target = np.nan
+                        sim_prompt = label2sim.get(prompt_comp, np.nan)
+                        
+                        if "__" in steer_name or "-" in steer_name:
+                            rank_target = np.nan
+                            margin = np.nan
+                            is_top1 = 0
+                        else:
+                            sim_target = label2sim.get(short_name(steer_name), np.nan)
+                            order = np.argsort(-np.asarray(sims))
+                            ranks = {labels[i]: (r+1) for r,i in enumerate(order)}
+                            rank_target = ranks.get(short_name(steer_name), np.nan)
+                            skey = short_name(steer_name)
+                            margin = sim_target - max([label2sim[L] for L in labels if L!=skey], default=np.nan)
+                            is_top1 = int(rank_target==1) if np.isfinite(rank_target) else 0
+                        
+                        order = np.argsort(-np.asarray(sims))
+                        ranks = {labels[i]: (r+1) for r,i in enumerate(order)}
+                        rank_prompt = ranks.get(prompt_comp, np.nan)
+                        
+                        rows.append({
+                            "prompt": prompt_comp,
+                            "steer": steer_name,
+                            "coef": str(k),
+                            "file": os.path.basename(f),
+                            **{f"sim_{L}": label2sim[L] for L in labels},
+                            "sim_target": sim_target,
+                            "sim_prompt": sim_prompt,
+                            "delta_sc": sim_target - sim_prompt,
+                            "margin_s_vs_next": margin,
+                            "rank_s": rank_target,
+                            "rank_c": rank_prompt,
+                            "is_top1_s": is_top1,
+                        })
     
     print(f"\n[info] Processed {file_count} embedding files from {dirs_with_files} directories")
     
     if not rows:
         print("[WARN] no generated files found for given settings.")
         print(f"[DEBUG] NotaGen structure: <run_dir>/composer=*/instrumental_{instrument}/steer_by_*/{{coef}}/")
-        print(f"[DEBUG] Looking for: {'*.clap.pth' if use_clap else 'c2_*.pth'}")
+        print(f"[DEBUG] Looking for: {'*.clap.pth' if use_clap else 'm3_*.pth'}")
         return None, None
     
     df = pd.DataFrame(rows)
@@ -441,7 +567,7 @@ def main():
     
     # Load baseline dict (now required)
     print(f"Loading baseline dictionary from {args.baseline_dict}")
-    baseline_dict = torch.load(args.baseline_dict, map_location="cpu")
+    baseline_dict = torch.load(args.baseline_dict, map_location="cpu", weights_only=False)
     if not isinstance(baseline_dict, dict):
         raise ValueError(f"Baseline file must contain a dictionary, got {type(baseline_dict)}")
     first_comp = next(iter(baseline_dict.values()))

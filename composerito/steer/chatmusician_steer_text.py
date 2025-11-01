@@ -64,11 +64,12 @@ def _strip_prompt_prefix(raw_text: str) -> str:
 
 def _make_dirs(output_root: str, run_ts: str, prompt_composer: str,
                steer_composer: str, alpha: float, strength: float,
-               max_new: int, layer: int) -> str:
+               max_new: int, layer: int, sample_idx: int = 0) -> str:
     cdir = f"composer={prompt_composer}"
     sdir = f"steer_by_{steer_composer.replace(' ', '_')}"
     kdir = f"L{layer}_a{alpha}_s{strength}_maxnew{max_new}"
-    out_dir = os.path.join(output_root, run_ts, cdir, sdir, kdir)
+    sample_dir = f"sample_{sample_idx:03d}" if sample_idx > 0 else "sample_000"
+    out_dir = os.path.join(output_root, run_ts, cdir, sdir, kdir, sample_dir)
     os.makedirs(out_dir, exist_ok=True)
     return out_dir
 
@@ -171,6 +172,8 @@ def main():
     ap.add_argument("--print-only", action="store_true", help="Only print to terminal, don't save files")
     ap.add_argument("--enable-token-stream", action="store_true",
                     help="Enable real-time token printing (disabled by default)")
+    ap.add_argument("--samples-per-group", type=int, default=1, help="Number of samples to generate per configuration (default: 1)")
+    ap.add_argument("--use-cache", action="store_true", default=True, help="Use KV cache for faster generation (default: True)")
     args = ap.parse_args()
 
     run_ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
@@ -207,77 +210,82 @@ def main():
             steer_vec = steering_vectors[steer_composer]
 
             for alpha in args.alpha:
-                print(f"  Steering by {steer_composer}  alpha={alpha}")
-                out_dir = _make_dirs(
-                    args.output_root, run_ts, prompt_composer, steer_composer,
-                    alpha, args.strength, args.max_new, args.layer
-                )
-                # 记录 PID
-                with open(os.path.join(out_dir, "pid.txt"), "w", encoding="utf-8") as f:
-                    f.write(str(os.getpid()))
+                for sample_idx in range(args.samples_per_group):
+                    print(f"  Generating sample {sample_idx + 1}/{args.samples_per_group} for {steer_composer} (alpha={alpha})")
+                    
+                    out_dir = _make_dirs(
+                        args.output_root, run_ts, prompt_composer, steer_composer,
+                        alpha, args.strength, args.max_new, args.layer, sample_idx
+                    )
+                    # 记录 PID
+                    with open(os.path.join(out_dir, "pid.txt"), "w", encoding="utf-8") as f:
+                        f.write(str(os.getpid()))
 
-                # 安装中间层加法
-                ctrl = install_activation_addition(
-                    cm.model,
-                    layer_idx=args.layer,
-                    steer_vec=steer_vec,
-                    alpha=alpha,
-                    normalize="match",
-                    position="last"
-                )
+                    # 安装中间层加法
+                    ctrl = install_activation_addition(
+                        cm.model,
+                        layer_idx=args.layer,
+                        steer_vec=steer_vec,
+                        alpha=alpha,
+                        normalize="match",
+                        position="last"
+                    )
 
-                gen_cfg = {
-                    "temperature": 0.2,
-                    "top_k": 40,
-                    "top_p": 0.9,
-                    "repetition_penalty": 1.1,
-                    "max_new_tokens": args.max_new,
-                    "steering_strength": args.strength,
-                    "eos_token_id": cm.tokenizer.eos_token_id,
-                }
-
-                consumers = []
-                if args.enable_token_stream:
-                    consumers.append(TextPrinter(enabled=True))
-                if not args.print_only:
-                    abc_writer = CustomABCWriter(out_dir, f"generated_{prompt_composer}.abc")
-                    xml_writer = CustomXMLConverter(out_dir, f"generated_{prompt_composer}.xml")
-                    consumers += [abc_writer, xml_writer]
-
-                orch = GenerationOrchestrator(consumers)
-                producer = create_producer_chatmusician(cm, prompt_text, ctrl, gen_cfg)
-
-                try:
-                    meta = {
-                        "composer": f"ChatMusician|{steer_composer}",
-                        "prompt_composer": prompt_composer,
-                        "steer_composer": steer_composer,
-                        **gen_cfg,
-                        "device": device_str
+                    gen_cfg = {
+                        "temperature": 0.2,
+                        "top_k": 40,
+                        "top_p": 0.9,
+                        "repetition_penalty": 1.1,
+                        "max_new_tokens": args.max_new,
+                        "steering_strength": args.strength,
+                        "eos_token_id": cm.tokenizer.eos_token_id,
+                        "use_cache": args.use_cache,
                     }
-                    orch.run_generation(producer, meta)
-                    print("    ✓ Generation Success")
-                except Exception as e:
-                    print(f"    ✗ Generation Error: {e}")
-                finally:
-                    # 尽量卸载 hook（若实现提供 remove/uninstall）
-                    if hasattr(ctrl, "remove"):
-                        try: ctrl.remove()
-                        except Exception: pass
 
-                # 保存元信息
-                try:
-                    meta_path = os.path.join(out_dir, "gen_meta.json")
-                    with open(meta_path, "w", encoding="utf-8") as jf:
-                        json.dump({
-                            "run_ts": run_ts,
-                            "prompt": {"composer": prompt_composer, "text": prompt_text},
-                            "steering": {"composer": steer_composer, "layer": args.layer, "alpha": float(alpha)},
-                            "vectors_file": args.vectors,
-                            "model": args.model
-                        }, jf, ensure_ascii=False, indent=2)
-                except Exception as e:
-                    print(f"[WARN] failed to write meta: {e}")
+                    consumers = []
+                    if args.enable_token_stream:
+                        consumers.append(TextPrinter(enabled=True))
+                    if not args.print_only:
+                        abc_writer = CustomABCWriter(out_dir, f"generated_{prompt_composer}.abc")
+                        xml_writer = CustomXMLConverter(out_dir, f"generated_{prompt_composer}.xml")
+                        consumers += [abc_writer, xml_writer]
+
+                    orch = GenerationOrchestrator(consumers)
+                    producer = create_producer_chatmusician(cm, prompt_text, ctrl, gen_cfg)
+
+                    try:
+                        meta = {
+                            "composer": f"ChatMusician|{steer_composer}",
+                            "prompt_composer": prompt_composer,
+                            "steer_composer": steer_composer,
+                            **gen_cfg,
+                            "device": device_str
+                        }
+                        orch.run_generation(producer, meta)
+                        print(f"    ✓ Sample {sample_idx + 1} generated successfully")
+                    except Exception as e:
+                        print(f"    ✗ Sample {sample_idx + 1} failed: {e}")
+                    finally:
+                        # 尽量卸载 hook（若实现提供 remove/uninstall）
+                        if hasattr(ctrl, "remove"):
+                            try: ctrl.remove()
+                            except Exception: pass
+
+                    # 保存元信息
+                    try:
+                        meta_path = os.path.join(out_dir, "gen_meta.json")
+                        with open(meta_path, "w", encoding="utf-8") as jf:
+                            json.dump({
+                                "run_ts": run_ts,
+                                "prompt": {"composer": prompt_composer, "text": prompt_text},
+                                "steering": {"composer": steer_composer, "layer": args.layer, "alpha": float(alpha)},
+                                "vectors_file": args.vectors,
+                                "model": args.model,
+                                "sample_index": sample_idx,
+                                "total_samples": args.samples_per_group,
+                            }, jf, ensure_ascii=False, indent=2)
+                    except Exception as e:
+                        print(f"[WARN] failed to write meta: {e}")
 
     print("\n[Done] All steering experiments finished.")
 

@@ -155,3 +155,14 @@ echo "  - Steering composers: ${#STEERING_ARRAY[@]}"
 echo "  - Alpha values: ${#ALPHA_ARRAY[@]}"  
 echo "  - Strength values: ${#STRENGTH_ARRAY[@]}"
 echo "  - Total experiments: $TOTAL_JOBS"
+
+composerito.steer.chatmusician_steer_text  \
+--model /deepfreeze/xunyijiang/models/ChatMusician  \
+--vectors composerito/data/composer_vectors_by_layer.pt  \
+--layer 29  \
+--steering-composers Bach Beethoven Chopin Debussy Haydn Liszt Mozart Rachmaninoff Ravel Schubert Schumann Scriabin  \
+--alpha 0.1 0.2 0.5 \
+--strength 1.0 \
+--max-new 1024 \
+--prompts-path /home/xunyijiang/projects/music/Continues/composerito/utils/prompts/ChatMusicianPromp1.txt \
+--output-root /deepfreeze/xunyijiang/projects/composerito/results/chatmusician_steering

@@ -1,9 +1,2 @@
-Romantic_Schubert, Franz_Chamber
 Romantic_Schubert, Franz_Keyboard
-Romantic_Schubert, Franz_Orchestral
-Romantic_Schumann, Robert_Chamber
 Romantic_Schumann, Robert_Keyboard
-Romantic_Schumann, Robert_Orchestral
-Romantic_Scriabin, Aleksandr_Chamber
-Romantic_Scriabin, Aleksandr_Keyboard
-Romantic_Scriabin, Aleksandr_Orchestral
