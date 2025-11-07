@@ -2,4 +2,4 @@ composerito/data
 data
 *.ipynb
 classifier/saved_models
-classifier/notebooks
+classifier/notebook
