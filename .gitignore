@@ -3,4 +3,4 @@ data
 *.ipynb
 classifier/saved_models
 classifier/notebook
-logs/*
+logs/
