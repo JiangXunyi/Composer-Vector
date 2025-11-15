@@ -42,7 +42,7 @@ CLAMP3_TRAIN_JSONL = "<YOUR_TRAINING_JSONL_FILE>"  # Path to the JSONL file with
 CLAMP3_EVAL_JSONL = "<YOUR_EVALUATION_JSONL_FILE>"  # Path to the JSONL file with evaluation data for CLaMP3 (optional)
 
 CLAMP3_HIDDEN_SIZE = 768  # Size of the hidden layer
-TEXT_MODEL_NAME = "/deepfreeze/xunyijiang/models/FacebookAI/xlm-roberta-base"  # Name of the pre-trained text model
+TEXT_MODEL_NAME = "FacebookAI/xlm-roberta-base"  # Name of the pre-trained text model
 MAX_TEXT_LENGTH = 128  # Maximum allowed length for text input
 
 AUDIO_HIDDEN_SIZE = 768  # Size of the hidden layer for audio features

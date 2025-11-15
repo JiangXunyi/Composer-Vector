@@ -3,7 +3,7 @@ import torch
 import numpy as np
 from tqdm import tqdm
 import sys
-sys.path.append('/home/xunyijiang/projects/music/Continues/classifier/clamp3')
+sys.path.append('your_path_to_clamp3')  # replace with the actual path to the clamp3 directory
 from config import *
 from utils import *
 from samplings import *

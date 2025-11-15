@@ -2,9 +2,9 @@
 set -e
 
 
-WORKSPACE_DIR="/home/xunyijiang/projects/music/Continues"
-EMBEDDING_PATH="/deepfreeze/xunyijiang/projects/composerito/embedding_composer/v4_prompt_context/chatmusician/vector_analysis_500/vectors_by_layer.pt"
-OUTPUT_ROOT="/deepfreeze/xunyijiang/projects/composerito/results1019/all_runs_chatmusician"
+WORKSPACE_DIR="your_workspace"  # subsitute with your actual workspace path
+EMBEDDING_PATH="your_embedding_path"
+OUTPUT_ROOT="your_output_root"
 STEERING_COMPOSERS='Bach Beethoven Chopin Debussy Haydn Liszt Mozart Rachmaninoff Ravel Schubert Schumann'
 GPU_ID=2
 ALPHAS="0.1 0.3 0.5 0.8"
@@ -24,8 +24,8 @@ echo ""
 
 # check files
 PROMPT_FILES=(
-    "composerito/utils/prompts/ChatMusicianPrompt1.txt"
-    "composerito/utils/prompts/ChatMusicianPrompt2.txt"
+    "composervector/utils/prompts/ChatMusicianPrompt1.txt"
+    "composervector/utils/prompts/ChatMusicianPrompt2.txt"
 )
 
 for i in "${!PROMPT_FILES[@]}"; do
@@ -49,8 +49,8 @@ run_part() {
     echo "[Part $part_num] process $prompts_file"
     echo "[Part $part_num] log file: $log_file"
 
-    CUDA_VISIBLE_DEVICES=$GPU_ID python -m composerito.steer.chatmusician_steer_text \
-    --model /deepfreeze/xunyijiang/models/ChatMusician \
+    CUDA_VISIBLE_DEVICES=$GPU_ID python -m composervector.steer.chatmusician_steer_text \
+    --model ChatMusician \
     --vectors $EMBEDDING_PATH  \
     --alpha $ALPHAS \
     --prompts-path "$prompts_file" \

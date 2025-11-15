@@ -2,10 +2,10 @@
 set -euo pipefail
 
 # ===== Configuration =====
-PYTHON="/home/xunyijiang/miniconda3/envs/yue/bin/python"
-MODEL_PATH="/deepfreeze/xunyijiang/models/ChatMusician"
-VECTORS_PATH="/deepfreeze/xunyijiang/projects/composerito/embedding_composer/v4_prompt_context/chatmusician/vector_analysis_500/vectors_by_layer.pt"
-BASE_OUT="/deepfreeze/xunyijiang/projects/composerito/results1026/combo_steering_chatmusician"
+PYTHON="your_python_executable"  # e.g., /home/user/miniconda3/envs/your_env/bin/python
+MODEL_PATH="ChatMusician"
+VECTORS_PATH="your_embedding_path"
+BASE_OUT="your_output_root"
 LAYER=29  # ChatMusician uses layer 2
 ALPHAS=(0.1 0.3 0.5 0.8)
 SAMPLES_PER_GROUP=10
@@ -18,7 +18,7 @@ export OMP_NUM_THREADS=1
 export TOKENIZERS_PARALLELISM=false
 
 # ===== Prompt files =====
-PROMPTS_DIR="/home/xunyijiang/projects/music/Continues/composerito/utils/prompts"
+PROMPTS_DIR="your_prompts_directory"
 
 PROMPTS=(
   "${PROMPTS_DIR}/ChatMusicianPrompt1.txt"
@@ -65,7 +65,7 @@ for i in "${!PROMPTS[@]}"; do
   echo "----> run$((i+1)): $(basename "${prompts_path}") -> ${sub_out}"
   
   CUDA_VISIBLE_DEVICES="${CUDA_DEV}" \
-  "${PYTHON}" -m composerito.steer.chatmusician_steer_combo \
+  "${PYTHON}" -m composervector.steer.chatmusician_steer_combo \
     --model "${MODEL_PATH}" \
     --vectors "${VECTORS_PATH}" \
     --layer "${LAYER}" \

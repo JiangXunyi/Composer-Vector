@@ -4,9 +4,9 @@
 set -e
 
 
-WORKSPACE_DIR="/home/xunyijiang/projects/music/Continues"
-EMBEDDING_PATH="/deepfreeze/xunyijiang/projects/composerito/embedding_composer/v4_prompt_context/notagen/vector_analysis/vectors_by_layer.pt"
-OUTPUT_ROOT="/deepfreeze/xunyijiang/projects/composerito/results1019/all_runs_notagen"
+WORKSPACE_DIR="your_workspace"  # subsitute with your actual workspace path
+EMBEDDING_PATH="your_embedding_path"
+OUTPUT_ROOT="your_output_root"
 STEERING_COMPOSERS='Bach Beethoven Chopin Debussy Haydn Liszt Mozart Rachmaninoff Ravel Schubert Schumann'
 GPU_ID=3
 STRENGTHS="0.1 0.3 0.5 0.8"
@@ -26,10 +26,10 @@ echo ""
 
 # check files
 PROMPT_FILES=(
-    "composerito/utils/prompts/prompts_part1_simple.txt"
-    "composerito/utils/prompts/prompts_part2_simple.txt"
-    "composerito/utils/prompts/prompts_part3_simple.txt"
-    "composerito/utils/prompts/prompts_part4_simple.txt"
+    "composervector/utils/prompts/prompts_part1_simple.txt"
+    "composervector/utils/prompts/prompts_part2_simple.txt"
+    "composervector/utils/prompts/prompts_part3_simple.txt"
+    "composervector/utils/prompts/prompts_part4_simple.txt"
 )
 
 for i in "${!PROMPT_FILES[@]}"; do
@@ -53,7 +53,7 @@ run_part() {
     echo "[Part $part_num] process $prompts_file"
     echo "[Part $part_num] log file: $log_file"
 
-    CUDA_VISIBLE_DEVICES=$GPU_ID python -m composerito.steer.steering_notagen_text \
+    CUDA_VISIBLE_DEVICES=$GPU_ID python -m composervector.steer.steering_notagen_text \
     --strengths $STRENGTHS \
     --prompts-path "$prompts_file" \
     --steering-composers $STEERING_COMPOSERS \

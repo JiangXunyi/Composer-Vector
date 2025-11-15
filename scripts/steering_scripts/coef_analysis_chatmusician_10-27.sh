@@ -2,10 +2,10 @@
 set -e
 
 # ====== Configuration ======
-WORKSPACE_DIR="/home/xunyijiang/projects/music/Continues"
-VECTORS_PATH="/deepfreeze/xunyijiang/projects/composerito/embedding_composer/v4_prompt_context/chatmusician/vector_analysis_500/vectors_by_layer.pt"
-MODEL_PATH="/deepfreeze/xunyijiang/models/ChatMusician"
-OUTPUT_ROOT="/deepfreeze/xunyijiang/projects/composerito/results1026/coef_chatmusician"
+WORKSPACE_DIR="your_workspace"  # subsitute with your actual workspace path
+VECTORS_PATH="your_embedding_path"
+MODEL_PATH="ChatMusician"
+OUTPUT_ROOT="your_output_root"
 
 # ====== Steering composers ======
 STEERING_COMPOSERS='Bach Mozart Beethoven Chopin Rachmaninoff'
@@ -22,8 +22,8 @@ SAMPLES_PER_GROUP=10
 
 # ====== Prompt files for parallel processing (2 files, not 4) ======
 PROMPT_FILES=(
-    "composerito/utils/prompts/ChatMusicianPrompt_part1.txt"
-    "composerito/utils/prompts/ChatMusicianPrompt_part2.txt"
+    "composervector/utils/prompts/ChatMusicianPrompt_part1.txt"
+    "composervector/utils/prompts/ChatMusicianPrompt_part2.txt"
 )
 
 mkdir -p "$WORKSPACE_DIR/logs"
@@ -43,7 +43,7 @@ echo ""
 if [[ ! -f "${PROMPT_FILES[0]}" ]]; then
     echo "Splitting ChatMusicianPrompt.txt into 2 parts..."
     
-    ORIGINAL_PROMPT="composerito/utils/prompts/ChatMusicianPrompt.txt"
+    ORIGINAL_PROMPT="composervector/utils/prompts/ChatMusicianPrompt.txt"
     if [[ ! -f "$ORIGINAL_PROMPT" ]]; then
         echo "Error: $ORIGINAL_PROMPT not found!"
         exit 1
@@ -53,12 +53,12 @@ if [[ ! -f "${PROMPT_FILES[0]}" ]]; then
     TOTAL_LINES=$(wc -l < "$ORIGINAL_PROMPT")
     LINES_PER_FILE=$(( (TOTAL_LINES + 1) / 2 ))  # Round up division by 2
     
-    split -l "$LINES_PER_FILE" -d -a 1 "$ORIGINAL_PROMPT" "composerito/utils/prompts/ChatMusicianPrompt_part"
+    split -l "$LINES_PER_FILE" -d -a 1 "$ORIGINAL_PROMPT" "composervector/utils/prompts/ChatMusicianPrompt_part"
     
     # Rename files to match expected pattern
     for i in {0..1}; do
-        if [[ -f "composerito/utils/prompts/ChatMusicianPrompt_part$i" ]]; then
-            mv "composerito/utils/prompts/ChatMusicianPrompt_part$i" "composerito/utils/prompts/ChatMusicianPrompt_part$((i+1)).txt"
+        if [[ -f "composervector/utils/prompts/ChatMusicianPrompt_part$i" ]]; then
+            mv "composervector/utils/prompts/ChatMusicianPrompt_part$i" "composervector/utils/prompts/ChatMusicianPrompt_part$((i+1)).txt"
         fi
     done
     
@@ -87,7 +87,7 @@ run_part() {
     echo "[Part $part_num] Processing $prompts_file"
     echo "[Part $part_num] Log file: $log_file"
 
-    CUDA_VISIBLE_DEVICES=$GPU_ID python -m composerito.steer.chatmusician_steer_text \
+    CUDA_VISIBLE_DEVICES=$GPU_ID python -m composervector.steer.chatmusician_steer_text \
         --model "$MODEL_PATH" \
         --vectors "$VECTORS_PATH" \
         --layer "$LAYER" \
@@ -174,12 +174,12 @@ echo "  less logs/chatmusician_coef_part_N.log"
 echo ""
 echo "Next steps:"
 echo "  1. Extract M3 embeddings:"
-echo "     python -m composerito.utils.get_m3_embeddings_chatmusician --run_dir $OUTPUT_ROOT/<timestamp>"
+echo "     python -m composervector.utils.get_m3_embeddings_chatmusician --run_dir $OUTPUT_ROOT/<timestamp>"
 echo ""
 echo "  2. Extract baseline embeddings:"
-echo "     python -m composerito.utils.extract_baselines_chatmusician --run_dir $OUTPUT_ROOT/<timestamp> --output baselines.pth"
+echo "     python -m composervector.utils.extract_baselines_chatmusician --run_dir $OUTPUT_ROOT/<timestamp> --output baselines.pth"
 echo ""
 echo "  3. Run one-vs-all evaluation:"
-echo "     python -m composerito.utils.one_vs_all_eval_chatmusician --run_dir $OUTPUT_ROOT/<timestamp> --baseline_dict baselines.pth"
+echo "     python -m composervector.utils.one_vs_all_eval_chatmusician --run_dir $OUTPUT_ROOT/<timestamp> --baseline_dict baselines.pth"
 echo "  3. Run one-vs-all evaluation:"
-echo "     python -m composerito.utils.one_vs_all_eval_chatmusician --run_dir $OUTPUT_ROOT/<timestamp> --baseline_dict baselines.pth"
+echo "     python -m composervector.utils.one_vs_all_eval_chatmusician --run_dir $OUTPUT_ROOT/<timestamp> --baseline_dict baselines.pth"

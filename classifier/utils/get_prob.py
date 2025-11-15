@@ -1,8 +1,8 @@
 # start prediction and save the results as csv
 # ==== CONFIG ====
-EMB_ROOT   = "/deepfreeze/xunyijiang/projects/composerito/results1019/all_runs_notagen/notagen_one"
-OUTPUT_DIR = "/deepfreeze/xunyijiang/projects/composerito/results1019/all_runs_notagen/prob_csv"  # where to save the CSV
-MODEL_DIR  = "/home/xunyijiang/projects/music/Continues/classifier/saved_models"
+EMB_ROOT   = "root_dir_embedding"
+OUTPUT_DIR = ""  # where to save the CSV
+MODEL_DIR  = ""  # model_dir
 MODEL_WEIGHTS = "mtf_model.pth"   # file inside MODEL_DIR
 INPUT_DIM = 768                   # embedding dim
 # ===============

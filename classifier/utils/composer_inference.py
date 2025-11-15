@@ -297,7 +297,7 @@ def main():
     parser = argparse.ArgumentParser(description="Composer Classification Inference")
     parser.add_argument("--emb_root", required=True, help="Root directory containing embedding files")
     parser.add_argument("--output_dir", required=True, help="Directory to save output CSV")
-    parser.add_argument("--model_dir", default="/home/xunyijiang/projects/music/Continues/classifier/saved_models",
+    parser.add_argument("--model_dir", default="./models/composer_classifier",
                        help="Directory containing model weights")
     parser.add_argument("--model_weights", default="mtf_model.pth", help="Model weights filename")
     parser.add_argument("--input_dim", type=int, default=768, help="Embedding dimension")
