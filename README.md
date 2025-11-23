@@ -1,6 +1,18 @@
 # Composer Vector: Style-steering Symbolic Music Generation in a Latent Space
-Composer Vector is a framework for symbolic music generation that allows users to steer the style and characteristics of their compositions in a continuous latent space. By encoding musical input into vectors, applying transformations, and decoding back into music, users can create unique compositions that blend different styles and elements.
-![Composer Vector Workflow](assets/figures/Steering Symbolic Music.png)
+Symbolic music generation has made significant progress, yet achieving finegrained and flexible control over composer style remains challenging. Existing
+training-based methods for composer style conditioning depend on large labeled
+datasets. Besides, these methods typically support only single-composer generation
+at a time, limiting their applicability to more creative or blended scenarios. In
+this work, we propose Composer Vector, an inference-time steering method that
+operates directly in the model’s latent space to control composer style without retraining. Through experiments on multiple symbolic music generation models, we
+show that Composer Vector effectively guides generations toward target composer
+styles, enabling smooth and interpretable control through a continuous steering
+coefficient. It also enables seamless fusion of multiple styles within a unified
+latent-space framework. Overall, our work demonstrates that simple latent-space
+steering provides a practical and general mechanism for controllable symbolic
+music generation, enabling more flexible and interactive creative workflows.
+
+![Composer Vector Workflow](assets/figures/pipeline.png)
 ## Quick Start
 ```bash
 # Clone the repository
@@ -20,9 +32,8 @@ If you use this work in your research, please cite:
 
 ```bibtex
 @inproceedings{composervector2025,
-  title={ComposerVector: Continuous Symbolic Steering for Music Composition},
+  title={Composer Vector: Style-steering Symbolic Music Generation in a Latent Space},
   author={Xunyi Jiang, Xin Xu},
-  booktitle={Proceedings of Music Technology Conference},
   year={2025}
 }
 ```
